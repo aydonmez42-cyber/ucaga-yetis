@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uçağa Yetiş</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15181b);--ink:light-dark(#1b1f23,#eef0f2);--mut:light-dark(#5b636b,#9aa3ab);--card:light-dark(#fff,#20252a);--line:light-dark(#d9d3c6,#30363c);--asph:#22272b;--yel:#ffc400;--grn:#0b7a43;--blu:#1f5fbf;--red:#d8342b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.top{background:var(--asph);color:#fff;padding:8px max(3vw,12px);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.top h1{font-size:21px;font-weight:900;margin:0;display:flex;gap:8px;align-items:center}
+.top h1 i{width:26px;height:26px;background:var(--yel);color:var(--asph);border-radius:5px;font-style:normal;text-align:center;line-height:28px;font-size:15px}
+.hud{display:flex;gap:16px;flex-wrap:wrap;margin-inline-start:auto}
+.hud div{display:flex;flex-direction:column;line-height:1.1}.hud small{font-size:12px;color:#aeb6bd}
+.hud b{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}#clk{font-size:28px;color:var(--yel)}
+#left.bad{color:#ff7a70}#left.ok{color:#7ee2a8}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 380px;flex:1;min-height:0}
+#map{height:100%;background:#ddd}
+.panel{background:var(--card);border-inline-start:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.panel h2{font-size:24px;line-height:1.1;margin:0;font-weight:900}.panel p{margin:0}
+.mut{color:var(--mut);font-size:14px}
+.tick{background:var(--asph);color:#fff;border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center}
+.tick b{font-size:22px;font-weight:900;line-height:1}.tick small{color:#aeb6bd;font-size:12px}.tick .r{text-align:end}.tick .pl{color:var(--yel);font-size:22px}
+.tick .ft{grid-column:1/-1;border-top:1px dashed #555;margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-size:14px;flex-wrap:wrap;gap:4px}
+.btn{min-height:48px;border:0;border-radius:10px;background:var(--yel);color:#1b1f23;font-weight:800;font-size:17px;padding:10px 16px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.rt{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;text-align:start;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px}
+.rt:hover{border-color:var(--yel)}.rt i{align-self:stretch;border-radius:4px}.rt b{display:block;font-size:17px}
+.rt .n{text-align:end;white-space:nowrap}.rt .n b{font-size:22px}.risk{font-size:13px;color:var(--mut)}
+.ev{border:3px solid var(--red);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:flex-start;background:var(--bg)}.ev.good{border-color:var(--grn)}
+.ev svg{flex:none;width:54px;height:48px}
+.opts{display:grid;gap:8px}
+.res{border-radius:12px;padding:14px;color:#fff}.res.win{background:var(--grn)}.res.lose{background:var(--red)}.res b{font-size:26px;display:block;line-height:1.1}
+.log{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px;max-height:170px;overflow:auto}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--yel);border-radius:50%;animation:sp 1s linear infinite;display:inline-block;vertical-align:middle;margin-inline-end:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.car,.pin,.sg,.plane{background:none;border:0}
+.car div{width:22px;height:38px;transform-origin:50% 50%}
+.pin svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.leaflet-container{font-family:inherit}
+@media(max-width:860px){.game{grid-template-columns:1fr;grid-template-rows:55% 45%}.panel{border:0;border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><i>✈</i>Uçağa Yetiş</h1>
+  <div class="hud">
+    <div><small>Seviye</small><b id="lvl">1</b></div>
+    <div><small>Saat</small><b id="clk">--:--</b></div>
+    <div><small id="dlab">Hedef saat</small><b id="dl">--:--</b></div>
+    <div><small>Kalan</small><b id="left">--</b></div>
+  </div>
+</header>
+<main class="game">
+  <div id="map" aria-label="Harita"></div>
+  <section class="panel" id="panel" aria-live="polite"><h2>Yükleniyor…</h2></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+/* İl, merkez lat, lon, havalimanı, kod, hv lat, hv lon — koordinatlar yaklaşık, gerekirse düzeltin */
+const C=[
+["İstanbul",41.0082,28.9784,"İstanbul Havalimanı","IST",41.2753,28.7519],["İstanbul (Anadolu)",40.9900,29.0300,"Sabiha Gökçen","SAW",40.8986,29.3092],
+["Ankara",39.9334,32.8597,"Esenboğa","ESB",40.1281,32.9951],["İzmir",38.4237,27.1428,"Adnan Menderes","ADB",38.2924,27.1570],
+["Antalya",36.8969,30.7133,"Antalya Havalimanı","AYT",36.8987,30.8005],["Alanya",36.5444,31.9954,"Gazipaşa-Alanya","GZP",36.2992,32.3006],
+["Muğla (Milas-Bodrum)",37.3164,27.7839,"Milas-Bodrum","BJV",37.2506,27.6643],["Muğla (Fethiye)",36.6214,29.1164,"Dalaman","DLM",36.7131,28.7925],
+["Adana",37.0000,35.3213,"Çukurova","COV",36.8870,35.0470],["Trabzon",41.0027,39.7168,"Trabzon Havalimanı","TZX",40.9951,39.7897],
+["Gaziantep",37.0662,37.3833,"Gaziantep Havalimanı","GZT",36.9472,37.4787],["Kayseri",38.7205,35.4826,"Erkilet","ASR",38.7704,35.4954],
+["Konya",37.8746,32.4932,"Konya Havalimanı","KYA",37.9790,32.5619],["Diyarbakır",37.9144,40.2306,"Diyarbakır Havalimanı","DIY",37.8939,40.2010],
+["Erzurum",39.9043,41.2679,"Erzurum Havalimanı","ERZ",39.9565,41.1702],["Samsun",41.2867,36.3300,"Çarşamba","SZF",41.2545,36.5671],
+["Van",38.5012,43.3730,"Ferit Melen","VAN",38.4682,43.3323],["Malatya",38.3552,38.3095,"Malatya Havalimanı","MLX",38.4353,38.0910],
+["Elazığ",38.6810,39.2264,"Elazığ Havalimanı","EZS",38.6069,39.2914],["Denizli",37.7765,29.0864,"Çardak","DNZ",37.7856,29.7013],
+["Kahramanmaraş",37.5858,36.9371,"Kahramanmaraş Havalimanı","KCM",37.5388,36.9535],["Hatay",36.2021,36.1600,"Hatay Havalimanı","HTY",36.3628,36.2822],
+["Şanlıurfa",37.1591,38.7969,"GAP Havalimanı","GNY",37.4457,38.8956],["Mardin",37.3212,40.7245,"Mardin Havalimanı","MQM",37.2233,40.6317],
+["Batman",37.8812,41.1351,"Batman Havalimanı","BAL",37.9290,41.1166],["Sivas",39.7477,37.0179,"Nuri Demirağ","VAS",39.8138,36.9035],
+["Tokat",40.3167,36.5500,"Tokat Havalimanı","TJK",40.3074,36.3672],["Amasya",40.6499,35.8353,"Merzifon","MZH",40.8294,35.5220],
+["Kastamonu",41.3887,33.7827,"Kastamonu Havalimanı","KFS",41.3142,33.7958],["Sinop",42.0231,35.1531,"Sinop Havalimanı","NOP",42.0158,35.0664],
+["Zonguldak",41.4564,31.7987,"Zonguldak Çaycuma","ONQ",41.5064,32.0886],["Çanakkale",40.1553,26.4142,"Çanakkale Havalimanı","CKZ",40.1377,26.4268],
+["Balıkesir (Edremit)",39.5961,27.0244,"Koca Seyit","EDO",39.5546,27.0138],["Balıkesir",39.6484,27.8826,"Balıkesir Merkez","BZI",39.6193,27.9260],
+["Bursa",40.1885,29.0610,"Yenişehir","YEI",40.2552,29.5626],["Eskişehir",39.7767,30.5206,"Hasan Polatkan","AOE",39.8099,30.5194],
+["Kütahya",39.4242,29.9833,"Zafer","KZR",39.1113,30.1281],["Uşak",38.6823,29.4082,"Uşak Havalimanı","USQ",38.6815,29.4717],
+["Isparta",37.7648,30.5566,"Süleyman Demirel","ISE",37.8554,30.3684],["Nevşehir",38.6244,34.7239,"Kapadokya","NAV",38.7719,34.5345],
+["Adıyaman",37.7648,38.2786,"Adıyaman Havalimanı","ADF",37.7314,38.4689],["Bingöl",38.8853,40.4983,"Bingöl Havalimanı","BGG",38.8611,40.5925],
+["Muş",38.9462,41.7539,"Muş Havalimanı","MSR",38.7478,41.6612],["Ağrı",39.7191,43.0503,"Ahmed-i Hani","AJI",39.6546,43.0259],
+["Kars",40.6013,43.0975,"Harakani","KSY",40.5622,43.1150],["Iğdır",39.9237,44.0450,"Şehit Bülent Aydın","IGD",39.9766,43.8766],
+["Erzincan",39.7500,39.5000,"Yıldırım Akbulut","ERC",39.7102,39.5270],["Hakkari (Yüksekova)",37.5735,44.2853,"Selahaddin Eyyubi","YKO",37.5497,44.2381],
+["Şırnak",37.5164,42.4611,"Şerafettin Elçi","NKT",37.3647,42.0582],["Siirt",37.9333,41.9500,"Siirt Havalimanı","SXZ",37.9789,41.8404],
+["Ordu",40.9839,37.8764,"Ordu-Giresun","OGU",40.9668,38.0800],["Rize",41.0201,40.5234,"Rize-Artvin","RZV",41.1760,40.8535],
+["Tekirdağ",40.9780,27.5110,"Çorlu","TEK",41.1382,27.9191],["Kocaeli",40.7654,29.9408,"Cengiz Topel","KCO",40.7350,30.0833]];
+
+const OSRM='https://router.project-osrm.org',OVP='https://overpass-api.de/api/interpreter';
+const $=s=>document.querySelector(s),R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=m=>{m=Math.round(m);m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const rad=Math.PI/180;
+const hv=(a,b)=>{const x=Math.sin((b[0]-a[0])*rad/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin((b[1]-a[1])*rad/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+const brg=(a,b)=>{const y=Math.sin((b[1]-a[1])*rad)*Math.cos(b[0]*rad),x=Math.cos(a[0]*rad)*Math.sin(b[0]*rad)-Math.sin(a[0]*rad)*Math.cos(b[0]*rad)*Math.cos((b[1]-a[1])*rad);return (Math.atan2(y,x)/rad+360)%360};
+const DIRS=["kuzey","kuzeydoğu","doğu","güneydoğu","güney","güneybatı","batı","kuzeybatı"],dir8=d=>Math.round(d/45)%8;
+const offset=(p,km,deg)=>[p[0]+km/110.57*Math.cos(deg*rad),p[1]+km/(111.32*Math.cos(p[0]*rad))*Math.sin(deg*rad)];
+const SEC=0.22; /* gerçek saniye / oyun dakikası */
+const slack=l=>Math.max(5,28-5*(l-1));
+const rush=m=>{m=((m%1440)+1440)%1440;return (m>=450&&m<=570)||(m>=1020&&m<=1170)};
+const tf=()=>Math.max(.68,1-.04*(S.level-1))*(rush(S.clock)?.82:1);
+const CLS={city:{n:'Şehir içi',col:'#e4572e',f:.72,ev:3,risk:'Çok ışık ve kavşak'},art:{n:'Ana arter',col:'#1f5fbf',f:.82,ev:2,risk:'Yoğunluk değişken'},hw:{n:'Çevre yolu / otoyol',col:'#0b7a43',f:.95,ev:1,risk:'Akıcı, ama kaza olursa sıkışırsın'}};
+let S={level:1,log:[]};
+
+/* ---------- servisler ---------- */
+let lastCall=0;
+async function osrm(path){
+  for(let t=0;t<3;t++){
+    const w=lastCall+1100-Date.now();if(w>0)await sleep(w);lastCall=Date.now();
+    try{const r=await fetch(OSRM+path);if(r.status===429){await sleep(2000);continue}const j=await r.json();if(j.code!=='Ok')throw new Error(j.code);return j}
+    catch(e){if(t===2)throw e;await sleep(1500)}
+  }
+  throw new Error('OSRM');
+}
+async function overpass(q){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(OVP,{method:'POST',body:'data='+encodeURIComponent(q),signal:ctl.signal});const j=await r.json();return j.elements||[]}
+  catch(e){return []}finally{clearTimeout(tm)}
+}
+const ll2=p=>`${p[1].toFixed(6)},${p[0].toFixed(6)}`;
+function mkRoute(r){
+  const pts=r.geometry.coordinates.map(c=>[c[1],c[0]]),cum=[0];
+  for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+hv(pts[i-1],pts[i]));
+  const steps=[];let d=0;
+  for(const lg of r.legs)for(const s of lg.steps){steps.push({name:s.name||s.ref||'',ref:s.ref||'',type:s.maneuver.type,loc:[s.maneuver.location[1],s.maneuver.location[0]],d});d+=s.distance}
+  const km=r.distance/1000,min=r.duration/60,avg=km/(min/60);
+  const k=avg>=55?'hw':avg>=36?'art':'city';
+  const sum=r.legs.map(l=>l.summary).filter(Boolean).join(', ')||steps.map(s=>s.name).filter(Boolean).slice(0,2).join(', ');
+  return {pts,cum,steps,len:cum[cum.length-1]||r.distance,km,min,k,sum};
+}
+async function getRoutes(A,B){
+  const j=await osrm(`/route/v1/driving/${ll2(A)};${ll2(B)}?alternatives=3&overview=full&geometries=geojson&steps=true`);
+  const rs=j.routes.map(mkRoute),start=[j.waypoints[0].location[1],j.waypoints[0].location[0]],end=[j.waypoints[1].location[1],j.waypoints[1].location[0]];
+  const d=hv(A,B)/1000,b=brg(A,B);
+  for(const side of [90,-90]){
+    if(rs.length>=3)break;
+    const mid=[(A[0]+B[0])/2,(A[1]+B[1])/2],V=offset(mid,Math.max(1.5,d*.3),b+side);
+    try{const v=await osrm(`/route/v1/driving/${ll2(A)};${ll2(V)};${ll2(B)}?overview=full&geometries=geojson&steps=true`);
+      const r=mkRoute(v.routes[0]);if(rs.every(x=>Math.abs(x.km-r.km)/x.km>.06))rs.push(r)}catch(e){}
+  }
+  rs.forEach(r=>{const c=CLS[r.k];r.col=c.col;r.est=r.min/(c.f*tf())+(r.k==='city'?r.steps.length*.08:0)});
+  const cols=['#e4572e','#1f5fbf','#0b7a43','#8e44ad'];rs.forEach((r,i)=>r.col=cols[i]);
+  return {rs,start,end,single:j.routes.length===1};
+}
+async function table(src,dsts){
+  const j=await osrm(`/table/v1/driving/${ll2(src)};${dsts.map(ll2).join(';')}?sources=0`);
+  return j.durations[0].slice(1).map(x=>x==null?1e9:x/60);
+}
+
+/* ---------- harita ---------- */
+const map=L.map('map',{zoomControl:true}).setView([39,35],6);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları · rotalar: OSRM'}).addTo(map);
+const lay=L.layerGroup().addTo(map);
+const pinIcon=(col,sym)=>L.divIcon({className:'pin',iconSize:[36,46],iconAnchor:[18,44],html:`<svg width="36" height="46" viewBox="0 0 36 46"><path d="M18 45C14 37 2 29 2 17a16 16 0 0 1 32 0c0 12-12 20-16 28z" fill="${col}" stroke="#fff" stroke-width="2.5"/><text x="18" y="23" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Overpass,sans-serif">${sym}</text></svg>`});
+const carIcon=()=>L.divIcon({className:'car',iconSize:[22,38],iconAnchor:[11,19],html:`<div><svg width="22" height="38" viewBox="0 0 22 38"><rect x="1" y="1" width="20" height="36" rx="6" fill="#ffc400" stroke="#1b1f23" stroke-width="2"/><rect x="4" y="9" width="14" height="7" rx="2" fill="#1b1f23"/><rect x="4" y="25" width="14" height="5" rx="2" fill="#1b1f23" opacity=".6"/><circle cx="6" cy="3.5" r="1.5" fill="#fff"/><circle cx="16" cy="3.5" r="1.5" fill="#fff"/></svg></div>`});
+const signIcon=col=>L.divIcon({className:'sg',iconSize:[34,30],iconAnchor:[17,28],html:`<svg width="34" height="30" viewBox="0 0 58 52"><path d="M29 3 55 49H3z" fill="#fff" stroke="${col}" stroke-width="6" stroke-linejoin="round"/><text x="29" y="44" text-anchor="middle" font-size="26" font-weight="900" fill="#1b1f23">!</text></svg>`});
+let car=null;
+function setCar(p,deg=0){if(!car)car=L.marker(p,{icon:carIcon(),zIndexOffset:1000,interactive:false}).addTo(map);else car.setLatLng(p);const e=car.getElement();if(e&&e.firstChild)e.firstChild.style.transform=`rotate(${deg}deg)`}
+function pointAt(r,m){
+  const c=r.cum;let lo=0,hi=c.length-1;m=Math.max(0,Math.min(m,r.len));
+  while(hi-lo>1){const md=(lo+hi)>>1;if(c[md]<=m)lo=md;else hi=md}
+  const s=c[hi]-c[lo],t=s?(m-c[lo])/s:0,a=r.pts[lo],b=r.pts[hi];
+  return {p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],deg:brg(a,b)};
+}
+
+/* ---------- HUD ve panel ---------- */
+function hud(){
+  $('#lvl').textContent=S.level;$('#clk').textContent=S.clock!=null?fmt(S.clock):'--:--';
+  const g=S.leg;if(!g||g.deadline==null)return;$('#dlab').textContent=g.dlab;$('#dl').textContent=fmt(g.deadline);
+  const left=Math.round(g.deadline-S.clock),e=$('#left');e.textContent=(left<0?'−':'')+Math.abs(left)+' dk';e.className=left<10?'bad':'ok';
+}
+const P=h=>{$('#panel').innerHTML=h;$('#panel').scrollTop=0};
+const logHtml=()=>S.log.length?`<div class="log">${S.log.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`:'';
+const log=t=>{S.log.unshift(`${fmt(S.clock)} · ${t}`);S.log=S.log.slice(0,40)};
+const busy=t=>P(`<h2><span class="spin"></span>${esc(t)}</h2><p class="mut">Gerçek yol verisi OpenStreetMap'ten alınıyor.</p>`);
+function fail(retry){P(`<div class="res lose"><b>Bağlantı sorunu</b>Rota servisine ulaşılamadı.</div><p class="mut">Ücretsiz OSRM sunucusu meşgul olabilir. Birkaç saniye sonra tekrar dene.</p><button class="btn" id="rt">Tekrar dene</button>`);$('#rt').onclick=retry}
+
+/* ---------- oyun akışı ---------- */
+const where=p=>{const c=[S.c[1],S.c[2]],d=hv(c,p)/1000;return d<1.2?'şehir merkezinde':`merkezin ${d.toFixed(1)} km ${DIRS[dir8(brg(c,p))]}${['inde','sunda','sunda','sunda','inde','sında','sında','sında'][dir8(brg(c,p))]}`};
+function setCity(ci){S.ci=ci;S.c=C[ci];S.ap=[S.c[5],S.c[6]]}
+function newGame(){
+  S={level:1,score:0,log:[]};setCity(RI(0,C.length-1));
+  S.clock=RI(7,18)*60+RI(0,11)*5;
+  let p;for(let i=0;i<40;i++){p=offset([S.c[1],S.c[2]],R(1.5,7),R(0,360));if(hv(p,S.ap)>5000)break}
+  S.pos=p;S.legs=[{kind:'airport'}];lay.clearLayers();startLeg();
+}
+async function startLeg(){
+  const g=S.legs[0];S.leg=g;lay.clearLayers();S.found=false;S.miss=0;
+  if(g.kind==='airport'){
+    g.to=S.ap.slice();g.place=`${S.c[3]} (${S.c[4]})`;g.dlab='Havalimanında ol';
+    let dc;do dc=RI(0,C.length-1);while(C[dc][0]===S.c[0]);S.dest=dc;S.fno='GY '+RI(1100,2999);
+  }
+  busy('Rotalar hesaplanıyor');
+  let res;try{res=await getRoutes(S.pos,g.to)}catch(e){return fail(startLeg)}
+  S.pos=res.start;g.to=res.end;S.rs=res.rs;S.single=res.single;
+  if(g.kind==='airport'){const b=Math.min(...S.rs.map(r=>r.est));S.dep=Math.ceil((S.clock+b+60+slack(S.level))/5)*5;g.deadline=S.dep-60}
+  hud();setCar(S.pos);map.setView(S.pos,14,{animate:false});
+  if(g.kind==='airport')findAirport();else{showTarget();chooseRoute()}
+}
+function brief(){
+  const g=S.leg;
+  return g.kind==='airport'?`<div class="tick"><div><small>${esc(S.c[4])}</small><b>${esc(S.c[0])}</b></div><div class="pl">✈</div><div class="r"><small>${esc(C[S.dest][4])}</small><b>${esc(C[S.dest][0])}</b></div>
+    <div class="ft"><span>Gökyolu ${esc(S.fno)}</span><span>Kalkış <b>${fmt(S.dep)}</b></span><span>Son varış <b style="color:var(--yel)">${fmt(g.deadline)}</b></span></div></div>`
+    :`<p><b>${esc(g.title)}</b></p><p class="mut">${esc(g.desc)}</p>`;
+}
+function findAirport(){
+  const g=S.leg;
+  P(`<h2>Havalimanını haritada bul</h2><p class="mut">Seviye ${S.level} · ${esc(S.c[0])}, ${esc(where(S.pos))} · saat ${fmt(S.clock)}</p>${brief()}
+    <p><b>Haritayı uzaklaştır, kaydır ve ${esc(g.place)} üzerine dokun.</b> Her yanlış dokunuş 2 dakika kaybettirir.</p>
+    <button class="btn alt" id="hint">İpucu: yönü göster (−3 dk)</button><p class="mut" id="fb"></p>${logHtml()}`);
+  $('#hint').onclick=()=>{S.clock+=3;hud();$('#fb').textContent=`Havalimanı ${DIRS[dir8(brg(S.pos,g.to))]} yönünde, kuş uçuşu ${(hv(S.pos,g.to)/1000).toFixed(1)} km.`};
+  map.off('click');map.on('click',e=>{
+    if(S.found)return;const p=[e.latlng.lat,e.latlng.lng],d=hv(p,S.ap)/1000;
+    if(d<2.2){S.found=true;map.off('click');log(`Havalimanı bulundu (${(hv(S.pos,g.to)/1000).toFixed(1)} km)`);showTarget();chooseRoute();return}
+    S.clock+=2;S.miss++;hud();
+    if(S.miss>=4){S.found=true;map.off('click');log('Havalimanı bulunamadı, navigasyon gösterdi (−2 dk)');showTarget();chooseRoute();return}
+    $('#fb').textContent=`Değil. Dokunduğun yerden havalimanı ${d.toFixed(1)} km ${DIRS[dir8(brg(p,S.ap))]} yönünde. (−2 dk)`;
+  });
+}
+function showTarget(){
+  const g=S.leg,col=g.kind==='airport'?'#5b3a8c':g.kind==='shop'?'#c2185b':'#1f5fbf',sym=g.kind==='airport'?'✈':g.kind==='shop'?'H':'T';
+  L.marker(g.to,{icon:pinIcon(col,sym)}).addTo(lay).bindTooltip(esc(g.place));
+}
+function chooseRoute(){
+  const g=S.leg;S.lines=S.rs.map((r,i)=>L.polyline(r.pts,{color:r.col,weight:i===0?7:6,opacity:.85}).addTo(lay).on('click',()=>drive(r)));
+  map.fitBounds(L.latLngBounds([S.pos,g.to,...S.rs.flatMap(r=>[r.pts[Math.floor(r.pts.length/3)],r.pts[Math.floor(r.pts.length*2/3)]])]),{padding:[30,30]});
+  const bestE=Math.min(...S.rs.map(r=>r.est));
+  P(`<h2>Rotanı seç</h2><p class="mut">Hedef: ${esc(g.place)} · en geç <b>${fmt(g.deadline)}</b>${rush(S.clock)?' · mesai saati, trafik yoğun':''}</p>
+    <div class="opts">${S.rs.map((r,i)=>`<button class="rt" data-i="${i}"><i style="background:${r.col}"></i><span><b>${esc(CLS[r.k].n)}</b><span class="risk">${esc(r.sum||'')}${r.sum?' · ':''}${esc(CLS[r.k].risk)}</span></span><span class="n"><b>${Math.round(r.est)} dk</b><br><span class="risk">${r.km.toFixed(1)} km</span></span></button>`).join('')}</div>
+    <p class="mut">Yedeğin yaklaşık ${Math.round(g.deadline-S.clock-bestE)} dk. Süreler engeller hariç tahmindir. Rotaya haritada da dokunabilirsin.</p>${logHtml()}`);
+  document.querySelectorAll('.rt').forEach(b=>{b.onclick=()=>drive(S.rs[+b.dataset.i]);b.onmouseenter=()=>S.lines[+b.dataset.i].bringToFront()});
+}
+
+/* ---------- engeller ---------- */
+const sg=(t,col='#d8342b')=>`<svg viewBox="0 0 58 52"><path d="M29 3 55 49H3z" fill="#fff" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>${t}</svg>`;
+const EV={
+  light:{t:'Kırmızı ışık',d:n=>`${n} kavşağında ışık kırmızıya döndü.`,ic:sg('<rect x="23" y="17" width="12" height="27" rx="3" fill="#1b1f23"/><circle cx="29" cy="23" r="3" fill="#d8342b"/><circle cx="29" cy="31" r="3" fill="#ffc400"/><circle cx="29" cy="39" r="3" fill="#0b7a43"/>'),
+    o:[['Yeşili bekle',()=>[R(1,2.5),'Yeşil yandı, devam.']],['Sarıda bas, geç',()=>Math.random()<.6?[0,'Kıl payı geçtin.']:[R(9,14),'Trafik polisi çevirdi, ceza yazıldı.']]]},
+  police:{t:'Polis uygulama noktası',d:n=>`${n} üzerinde çevirme: ehliyet, ruhsat ve sigorta kontrolü.`,ic:sg('<text x="29" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#1f5fbf">P</text>','#1f5fbf'),
+    o:[['Belgeleri hazırla, sırayı bekle',()=>[R(3,6),'Kontrol tamam, iyi yolculuklar.']],['Şerit değiştirip kuyruğu atla',()=>Math.random()<.3?[R(1,2),'Memur el işaretiyle geçirdi.']:[R(10,16),'Kenara çekildin, araç detaylı arandı.']]]},
+  works:{t:'Yol yapım çalışması',d:n=>`${n} tek şeride düşüyor, iş makineleri çalışıyor.`,ic:sg('<path d="M20 44l6-14 6 4 4 10" stroke="#1b1f23" stroke-width="3" fill="none"/><circle cx="27" cy="24" r="3" fill="#1b1f23"/>'),
+    o:[['Şeritte bekle',()=>[R(5,10),'Yavaş da olsa geçtin.']],['Ara sokaktan dolaş',()=>Math.random()<.55?[R(1,3),'Kestirme işe yaradı!']:[R(9,15),'Çıkmaz sokak, geri döndün.']]]},
+  traffic:{t:'Yoğun trafik',d:n=>`${n} üzerinde araçlar neredeyse duruyor.`,ic:sg('<rect x="16" y="30" width="12" height="8" rx="2" fill="#1b1f23"/><rect x="31" y="30" width="12" height="8" rx="2" fill="#1b1f23"/>'),
+    o:[['Sabret, şeridinde kal',()=>[R(5,10),'Trafik açıldı.']],['Navigasyonun alternatifini dene',()=>[R(1,13),'Alternatif yoldan devam ettin.']]]},
+  single:{t:'Tek yolda kaza',d:n=>`${n}: şehre bağlanan tek yolda kaza var, yol kısmen kapalı.`,ic:sg('<text x="29" y="45" text-anchor="middle" font-size="26" font-weight="900" fill="#1b1f23">!</text>'),
+    o:[['Kuyrukta bekle',()=>[R(9,16),'Ekipler yolu açtı.']],['Köy yolundan dolaş',()=>Math.random()<.5?[R(5,8),'Toprak yol ama işe yaradı.']:[R(13,22),'Köy yolu çamurlu, çok kaybettin.']]]},
+  green:{good:1,t:'Yeşil dalga',d:n=>`${n} boyunca ışıklar art arda yeşil!`,ic:sg('<circle cx="29" cy="35" r="7" fill="#0b7a43"/>','#0b7a43'),o:[['Harika, devam',()=>[-R(1,3),'Zaman kazandın.']]]}
+};
+const POOL={city:['light','light','light','traffic','works','police','green'],art:['light','traffic','traffic','works','police','green'],hw:['works','traffic','police','police']};
+
+let raf=0;
+function drive(r){
+  map.off('click');lay.eachLayer(l=>{if(l instanceof L.Polyline&&l.options.color!==r.col)lay.removeLayer(l)});
+  S.route=r;S.prog=0;S.noise=R(.88,1.08);
+  const n=CLS[r.k].ev+Math.floor((S.level-1)/2)+(rush(S.clock)?1:0);
+  const pool=POOL[r.k].concat(S.single&&r.km>15?['single','single']:[]);
+  const cand=r.steps.filter(s=>s.d>r.len*.08&&s.d<r.len*.92&&s.type!=='depart'&&s.type!=='arrive');
+  S.evq=Array.from({length:n},()=>{const s=cand.length?cand.splice(RI(0,cand.length-1),1)[0]:null;return {at:s?s.d:R(.1,.9)*r.len,name:s&&s.name?s.name:'Yol',k:pick(pool)}}).sort((a,b)=>a.at-b.at);
+  log(`${CLS[r.k].n} rotası seçildi (${r.km.toFixed(1)} km${r.sum?', '+r.sum:''})`);
+  P(`<h2>Yoldasın</h2><p class="mut">${esc(CLS[r.k].n)} · ${r.km.toFixed(1)} km · hedef ${fmt(S.leg.deadline)}</p><p id="road" class="mut"></p>${logHtml()}`);
+  map.setView(S.pos,15,{animate:true});
+  const mpm=r.len/r.est; /* metre / oyun dakikası */
+  let last=performance.now(),cam=0;
+  const step=now=>{
+    const dt=Math.min(.06,(now-last)/1000);last=now;const gm=dt/SEC;
+    S.clock+=gm;S.prog+=mpm*S.noise*gm*(tf()/S.tf0);
+    const q=pointAt(r,S.prog);setCar(q.p,q.deg);hud();
+    if(now-cam>350){cam=now;map.panTo(q.p,{animate:false});const st=r.steps.filter(s=>s.d<=S.prog).pop();if(st&&st.name&&$('#road'))$('#road').textContent='Şu an: '+st.name}
+    if(S.evq.length&&S.prog>=S.evq[0].at){S.prog=S.evq[0].at;const e=S.evq.shift();event(e,pointAt(r,S.prog).p,()=>{last=performance.now();raf=requestAnimationFrame(step)});return}
+    if(S.prog>=r.len){arrive();return}
+    raf=requestAnimationFrame(step);
+  };
+  S.tf0=tf();cancelAnimationFrame(raf);raf=requestAnimationFrame(step);
+}
+function event(ev,p,resume){
+  const e=EV[ev.k];L.marker(p,{icon:signIcon(e.good?'#0b7a43':'#d8342b'),interactive:false}).addTo(lay);
+  P(`<h2>${e.good?'Şanslı an':'Engel!'}</h2><div class="ev${e.good?' good':''}">${e.ic}<div><b style="font-size:19px">${esc(e.t)}</b><p class="mut">${esc(e.d(ev.name))}</p></div></div>
+    <p class="mut">Saat ${fmt(S.clock)} · hedefe ${Math.round(S.leg.deadline-S.clock)} dk · kalan yol ${((S.route.len-S.prog)/1000).toFixed(1)} km</p>
+    <div class="opts">${e.o.map((o,i)=>`<button class="btn${i?' alt':''}" data-i="${i}">${esc(o[0])}</button>`).join('')}</div>`);
+  document.querySelectorAll('.opts .btn').forEach(b=>b.onclick=()=>{
+    const [m,txt]=e.o[+b.dataset.i][1]();S.clock+=m;hud();
+    log(`${e.t} (${ev.name}): ${txt} (${m<0?'+':'−'}${Math.abs(Math.round(m))} dk)`);
+    P(`<h2>${esc(txt)}</h2><p class="mut">${m<0?'Kazanç':'Kayıp'}: ${Math.abs(Math.round(m))} dk · saat ${fmt(S.clock)}</p><p id="road" class="mut"></p>${logHtml()}`);
+    setTimeout(resume,900);
+  });
+}
+function arrive(){
+  const g=S.leg,spare=Math.round(g.deadline-S.clock);S.pos=g.to.slice();setCar(S.pos);
+  if(spare<0){
+    log(`Geç kaldın (${-spare} dk)`);saveBest();
+    P(`<div class="res lose"><b>${-spare} dk geç kaldın</b>${g.kind==='airport'?'Uçağı kaçırdın.':g.kind==='shop'?'Dükkan kapandı.':'Teslimat süresi doldu.'}</div>
+      <p class="mut">Ulaştığın seviye: ${S.level} · toplam artan süre: ${S.score} dk</p><button class="btn" id="again">Yeni oyun</button>${logHtml()}`);
+    $('#again').onclick=newGame;return;
+  }
+  S.score+=spare;S.legs.shift();log(`${g.place} · ${spare} dk erken`);
+  if(g.kind==='airport'){
+    P(`<div class="res win"><b>Yetiştin! ${spare} dk yedekle</b>Check-in açık, ${esc(S.fno)} ${fmt(S.dep)}'de kalkıyor.</div>
+      <p>Sıradaki şehir: <b>${esc(C[S.dest][0])}</b>. Orada seni bir görev bekliyor ve her seviye daha zor.</p><button class="btn" id="go">Uçağa bin</button>`);
+    $('#go').onclick=fly;return;
+  }
+  if(g.kind==='shop'){
+    const d=S.legs[0];d.deadline=Math.round(S.clock)+60;d.title=`Paketi ${fmt(d.deadline)}'e kadar teslim et`;
+    d.desc=`Teslimat adresi: ${d.place}, ${where(d.to)}. 1 saatin var. Sonra sıradaki uçuşun için havalimanına döneceksin.`;
+  }
+  P(`<div class="res win"><b>${g.kind==='shop'?'Hediye paketi alındı!':'Teslim edildi!'}</b>${spare} dk yedekle ulaştın.</div>
+    <p>${g.kind==='shop'?'Şimdi paketi teslim et.':'Görev tamam. Şimdi bir sonraki uçuşun için havalimanına dön.'}</p><button class="btn" id="go">Devam</button>`);
+  $('#go').onclick=startLeg;
+}
+
+/* ---------- uçuş ve yeni şehir ---------- */
+function fly(){
+  lay.clearLayers();if(car){map.removeLayer(car);car=null}
+  const a=C[S.ci],b=C[S.dest],A=[a[5],a[6]],B=[b[5],b[6]],km=hv(A,B)/1000,fm=Math.round(km/750*60+25);
+  const ctl=[(A[0]+B[0])/2+km/400,(A[1]+B[1])/2],arc=[];
+  for(let i=0;i<=60;i++){const t=i/60,u=1-t;arc.push([u*u*A[0]+2*u*t*ctl[0]+t*t*B[0],u*u*A[1]+2*u*t*ctl[1]+t*t*B[1]])}
+  L.polyline(arc,{color:'#22272b',weight:3,dashArray:'8 8'}).addTo(lay);
+  L.marker(A,{icon:pinIcon('#5b3a8c','✈')}).addTo(lay);L.marker(B,{icon:pinIcon('#0b7a43','✈')}).addTo(lay);
+  map.fitBounds(L.latLngBounds([A,B]),{padding:[60,60]});
+  const pl=L.marker(A,{icon:L.divIcon({className:'plane',iconSize:[34,34],iconAnchor:[17,17],html:'<div><svg width="34" height="34" viewBox="-34 -24 60 48"><path d="M22 0L-6 -6L-14 -22L-20 -22L-14 -5L-24 -4L-28 -12L-32 -12L-30 0L-32 12L-28 12L-24 4L-14 5L-20 22L-14 22L-6 6Z" fill="#22272b" stroke="#fff" stroke-width="2"/></svg></div>'}),interactive:false}).addTo(lay);
+  P(`<h2>${esc(a[0])} → ${esc(b[0])}</h2><p class="mut">Gökyolu ${esc(S.fno)} · ${Math.round(km)} km · ${fm} dk uçuş</p><p><span class="spin"></span>Uçakta görev bilgisi hazırlanıyor…</p>`);
+  const mission=prepMission(S.dest);
+  const t0=performance.now(),D=4000;
+  const anim=now=>{const t=Math.min(1,(now-t0)/D),i=Math.min(59,Math.floor(t*60)),p=arc[i],q=arc[i+1],f=t*60-i;
+    pl.setLatLng([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]);const e=pl.getElement();if(e&&e.firstChild)e.firstChild.style.transform=`rotate(${brg(p,q)-90}deg)`;
+    if(t<1)requestAnimationFrame(anim);else mission.then(land)};
+  requestAnimationFrame(anim);
+}
+async function prepMission(ci){
+  const c=C[ci],ctr=[c[1],c[2]],ap=[c[5],c[6]];
+  const q=`[out:json][timeout:10];(node["shop"~"gift|souvenir|florist"]["name"](around:12000,${ctr[0]},${ctr[1]});node["tourism"="hotel"]["name"](around:12000,${ctr[0]},${ctr[1]}););out 80;`;
+  const el=await overpass(q);
+  const shops=el.filter(e=>e.tags&&e.tags.shop).map(e=>({p:[e.lat,e.lon],n:e.tags.name})),hotels=el.filter(e=>e.tags&&e.tags.tourism).map(e=>({p:[e.lat,e.lon],n:e.tags.name}));
+  const fake=(n,pre)=>Array.from({length:n},(_,i)=>({p:offset(ctr,R(1,9),R(0,360)),n:pre[i%pre.length]}));
+  return {shops:(shops.length?shops:fake(8,['Anı Hediyelik','Yöre Hediyelik','Çınar Hediyelik','Liman Hediyelik'])).slice(0,25),hotels:(hotels.length?hotels:fake(8,['Merkez Otel','Park Otel','Kent Otel','Saray Otel'])).slice(0,25),ap,real:shops.length>0};
+}
+async function pickBest(src,list,want){
+  try{const ds=await table(src,list.map(x=>x.p));let bi=0,bd=1e9;ds.forEach((d,i)=>{const e=d/(CLS.art.f*tf()),df=Math.abs(e-want);if(df<bd){bd=df;bi=i}});return list[bi]}
+  catch(e){return pick(list)}
+}
+async function land(m){
+  S.level++;setCity(S.dest);S.pos=m.ap.slice();S.clock=17*60;S.log=[];lay.clearLayers();
+  log(`${S.c[3]} Havalimanı'ndan çıktın`);saveBest();hud();busy('Görev hazırlanıyor');
+  const want=60-slack(S.level)-8,shop=await pickBest(S.pos,m.shops,want),hotel=await pickBest(shop.p,m.hotels.filter(h=>h.n!==shop.n),want);
+  S.legs=[{kind:'shop',to:shop.p,deadline:18*60,dlab:'Dükkan kapanış',place:shop.n,title:'Dükkan 18:00\'de kapanıyor, 1 saatin var.',desc:`${shop.n}, ${where(shop.p)}. Hediye paketini al, sonra ${hotel.n}'e 1 saat içinde götür. Ardından sıradaki uçuşa yetiş.${m.real?'':' (Bu şehirde OpenStreetMap\'te dükkan bulunamadı, temsili konum.)'}`},
+    {kind:'drop',to:hotel.p,dlab:'Teslim saati',place:hotel.n},{kind:'airport'}];
+  startLeg();
+}
+function saveBest(){try{const b=+localStorage.getItem('ucy-best')||0;if(S.level>b)localStorage.setItem('ucy-best',S.level)}catch(e){}}
+
+/* ---------- başlangıç ---------- */
+let bestLv=0;try{bestLv=+localStorage.getItem('ucy-best')||0}catch(e){}
+C.forEach(c=>L.circleMarker([c[5],c[6]],{radius:5,color:'#5b3a8c',weight:2,fillOpacity:.8}).addTo(lay).bindTooltip(c[4]));
+map.fitBounds([[35.8,26],[42.2,44.8]]);
+P(`<h2>Uçağa Yetiş</h2>
+  <p>Butona bas: seni Türkiye'de havalimanı olan ${C.length} şehirden birinde, gerçek haritada rastgele bir sokağa bırakacağız. Arabadasın.</p>
+  <ol style="margin:0;padding-inline-start:20px">
+   <li>Havalimanını haritada kendin bul ve üzerine dokun.</li><li>Gerçek alternatif rotalardan birini seç.</li>
+   <li>Yoldaki polis, yol çalışması, ışık, trafik ve tek yol engellerinde karar ver.</li><li>Kalkıştan <b>en az 1 saat önce</b> havalimanında ol.</li>
+   <li>Yetişirsen yeni şehre uçarsın: 18:00'de kapanan gerçek bir hediyelik dükkana yetiş, paketi 1 saatte otele teslim et, sonra yine uçağa yetiş.</li></ol>
+  ${bestLv?`<p class="mut">En iyi seviyen: ${bestLv}</p>`:''}
+  <button class="btn" id="start">Beni bir şehre at</button>
+  <p class="mut">Harita: OpenStreetMap · rotalar: OSRM · dükkan ve oteller: Overpass. Süreler canlı trafik içermez; trafik oyun tarafından eklenir.</p>`);
+$('#start').onclick=newGame;
+}
+</script>
+</body>
+</html>
