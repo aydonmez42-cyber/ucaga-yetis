@@ -9,29 +9,35 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15181b);--ink:light-dark(#1b1f23,#eef0f2);--mut:light-dark(#5b636b,#9aa3ab);--card:light-dark(#fff,#20252a);--line:light-dark(#d9d3c6,#30363c);--asph:#22272b;--yel:#ffc400;--grn:#0b7a43;--blu:#1f5fbf;--red:#d8342b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .top{background:var(--asph);color:#fff;padding:8px max(3vw,12px);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
-.top h1{font-size:21px;font-weight:900;margin:0;display:flex;gap:8px;align-items:center}
+.top h1{font-size:20px;font-weight:900;margin:0;display:flex;gap:8px;align-items:center}
 .top h1 i{width:26px;height:26px;background:var(--yel);color:var(--asph);border-radius:5px;font-style:normal;text-align:center;line-height:28px;font-size:15px}
-.hud{display:flex;gap:16px;flex-wrap:wrap;margin-inline-start:auto}
+.hud{display:flex;gap:14px;flex-wrap:wrap;margin-inline-start:auto}
 .hud div{display:flex;flex-direction:column;line-height:1.1}.hud small{font-size:12px;color:#aeb6bd}
-.hud b{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}#clk{font-size:28px;color:var(--yel)}
+.hud b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}#clk{font-size:26px;color:var(--yel)}
 #left.bad{color:#ff7a70}#left.ok{color:#7ee2a8}
 .game{display:grid;grid-template-columns:minmax(0,1fr) 380px;flex:1;min-height:0}
-#map{height:100%;background:#ddd}
+.mapw{position:relative;overflow:hidden;background:#2b2f33}
+#map{position:absolute;inset:0;background:#2b2f33}
+.cock #map{inset:-48%}
+.cock .car{display:none}
 .panel{background:var(--card);border-inline-start:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .panel h2{font-size:24px;line-height:1.1;margin:0;font-weight:900}.panel p{margin:0}
 .mut{color:var(--mut);font-size:14px}
 .tick{background:var(--asph);color:#fff;border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center}
 .tick b{font-size:22px;font-weight:900;line-height:1}.tick small{color:#aeb6bd;font-size:12px}.tick .r{text-align:end}.tick .pl{color:var(--yel);font-size:22px}
 .tick .ft{grid-column:1/-1;border-top:1px dashed #555;margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-size:14px;flex-wrap:wrap;gap:4px}
+.mcard{border-radius:12px;padding:14px;color:#fff;display:flex;gap:12px;align-items:center}
+.mcard b{font-size:20px;line-height:1.1;display:block}.mcard svg{flex:none}
 .btn{min-height:48px;border:0;border-radius:10px;background:var(--yel);color:#1b1f23;font-weight:800;font-size:17px;padding:10px 16px}
 .btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.done{background:var(--grn);color:#fff}
 .rt{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;text-align:start;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px}
 .rt:hover{border-color:var(--yel)}.rt i{align-self:stretch;border-radius:4px}.rt b{display:block;font-size:17px}
 .rt .n{text-align:end;white-space:nowrap}.rt .n b{font-size:22px}.risk{font-size:13px;color:var(--mut)}
-.ev{border:3px solid var(--red);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:flex-start;background:var(--bg)}.ev.good{border-color:var(--grn)}
+.ev{border:3px solid var(--red);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:flex-start;background:var(--bg)}
 .ev svg{flex:none;width:54px;height:48px}
 .opts{display:grid;gap:8px}
 .res{border-radius:12px;padding:14px;color:#fff}.res.win{background:var(--grn)}.res.lose{background:var(--red)}.res b{font-size:26px;display:block;line-height:1.1}
@@ -39,10 +45,32 @@ button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:
 .spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--yel);border-radius:50%;animation:sp 1s linear infinite;display:inline-block;vertical-align:middle;margin-inline-end:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .car,.pin,.sg,.plane{background:none;border:0}
-.car div{width:22px;height:38px;transform-origin:50% 50%}
-.pin svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.car div{transform-origin:50% 50%}
+.pin svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .leaflet-container{font-family:inherit}
-@media(max-width:860px){.game{grid-template-columns:1fr;grid-template-rows:55% 45%}.panel{border:0;border-top:1px solid var(--line)}}
+/* kokpit */
+.cockpit{position:absolute;inset:0;pointer-events:none;display:none;z-index:500}
+.cock .cockpit{display:block}
+.roof{position:absolute;left:0;right:0;top:0;height:7%;background:linear-gradient(#0d0f11,#1b1f23)}
+.pil{position:absolute;top:0;bottom:30%;width:9%;background:linear-gradient(90deg,#0d0f11,#262b30)}
+.pil.l{left:0;clip-path:polygon(0 0,100% 0,35% 100%,0 100%)}.pil.r{right:0;transform:scaleX(-1);clip-path:polygon(0 0,100% 0,35% 100%,0 100%)}
+.siren{position:absolute;left:30%;right:30%;top:0;height:7%;border-radius:0 0 18px 18px;opacity:0}
+.sir .siren{opacity:1;animation:sr .7s steps(1) infinite}
+@keyframes sr{0%{background:#ff2d2d;box-shadow:0 0 40px 18px rgba(255,45,45,.55)}50%{background:#2d6bff;box-shadow:0 0 40px 18px rgba(45,107,255,.55)}}
+.dash{position:absolute;left:0;right:0;bottom:0;height:32%}
+.dash>svg{position:absolute;inset:0;width:100%;height:100%}
+.gauges{position:absolute;left:0;right:0;bottom:0;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4% 3%;gap:8px}
+.sp{width:min(26vw,120px);aspect-ratio:1;position:relative}
+.sp svg{width:100%;height:100%}
+.dig{background:#0a0c0e;border:1px solid #333;border-radius:8px;color:#7ee2a8;padding:6px 10px;font-variant-numeric:tabular-nums;text-align:end;line-height:1.2;font-size:14px}
+.dig b{display:block;font-size:20px;color:#ffc400}
+.wheel{position:absolute;left:50%;bottom:-38%;width:min(52vw,260px);aspect-ratio:1;transform:translateX(-50%)}
+.ctrl{position:absolute;right:10px;top:10px;z-index:600;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ctrl button{min-height:40px;padding:4px 12px;border-radius:20px;border:0;background:rgba(20,22,24,.85);color:#fff;font-weight:800;font-size:14px}
+.ctrl button.on{background:var(--yel);color:#1b1f23}
+.toast{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:650;background:rgba(11,122,67,.95);color:#fff;font-weight:800;padding:8px 16px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+@media(max-width:860px){.game{grid-template-columns:1fr;grid-template-rows:58% 42%}.panel{border:0;border-top:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -57,13 +85,28 @@ button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:
   </div>
 </header>
 <main class="game">
-  <div id="map" aria-label="Harita"></div>
+  <div class="mapw" id="mapw">
+    <div id="map" aria-label="Harita"></div>
+    <div class="cockpit" aria-hidden="true">
+      <div class="roof"></div><div class="siren"></div><div class="pil l"></div><div class="pil r"></div>
+      <div class="dash">
+        <svg viewBox="0 0 400 100" preserveAspectRatio="none"><path id="hood" d="M0 40Q200 -10 400 40V100H0z" fill="#2f6fb5"/><path d="M0 62Q200 22 400 62V100H0z" fill="#15181b"/><path d="M0 62Q200 22 400 62" fill="none" stroke="#3a4148" stroke-width="2"/></svg>
+        <svg class="wheel" viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#0b0d0f" stroke-width="18"/><circle cx="100" cy="100" r="86" fill="none" stroke="#30363c" stroke-width="3"/><path d="M18 108h52l14 30h32l14-30h52" fill="none" stroke="#0b0d0f" stroke-width="16"/><circle cx="100" cy="112" r="24" fill="#0b0d0f"/><text id="vlab" x="100" y="117" text-anchor="middle" font-size="13" font-weight="800" fill="#9aa3ab">OTO</text></svg>
+        <div class="gauges">
+          <div class="sp"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="#0a0c0e" stroke="#3a4148" stroke-width="3"/><path d="M22 92A50 50 0 1 1 98 92" fill="none" stroke="#3a4148" stroke-width="6"/><path d="M80 98A50 50 0 0 0 98 92" fill="none" stroke="#d8342b" stroke-width="6"/><line id="ndl" x1="60" y1="60" x2="60" y2="18" stroke="#ffc400" stroke-width="4" stroke-linecap="round" transform="rotate(-130 60 60)"/><circle cx="60" cy="60" r="6" fill="#ffc400"/><text id="kmh" x="60" y="98" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">0</text><text x="60" y="110" text-anchor="middle" font-size="8" fill="#9aa3ab">km/s</text></svg></div>
+          <div class="dig"><span id="dmis">Görev</span><b id="dclk">--:--</b><span id="dleft">--</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctrl" id="ctrl"></div>
+    <div class="toast" id="toast"></div>
+  </div>
   <section class="panel" id="panel" aria-live="polite"><h2>Yükleniyor…</h2></section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
-/* İl, merkez lat, lon, havalimanı, kod, hv lat, hv lon — koordinatlar yaklaşık, gerekirse düzeltin */
+/* İl, merkez lat, lon, havalimanı, kod, hv lat, hv lon — koordinatlar yaklaşık */
 const C=[
 ["İstanbul",41.0082,28.9784,"İstanbul Havalimanı","IST",41.2753,28.7519],["İstanbul (Anadolu)",40.9900,29.0300,"Sabiha Gökçen","SAW",40.8986,29.3092],
 ["Ankara",39.9334,32.8597,"Esenboğa","ESB",40.1281,32.9951],["İzmir",38.4237,27.1428,"Adnan Menderes","ADB",38.2924,27.1570],
@@ -103,12 +146,15 @@ const hv=(a,b)=>{const x=Math.sin((b[0]-a[0])*rad/2)**2+Math.cos(a[0]*rad)*Math.
 const brg=(a,b)=>{const y=Math.sin((b[1]-a[1])*rad)*Math.cos(b[0]*rad),x=Math.cos(a[0]*rad)*Math.sin(b[0]*rad)-Math.sin(a[0]*rad)*Math.cos(b[0]*rad)*Math.cos((b[1]-a[1])*rad);return (Math.atan2(y,x)/rad+360)%360};
 const DIRS=["kuzey","kuzeydoğu","doğu","güneydoğu","güney","güneybatı","batı","kuzeybatı"],dir8=d=>Math.round(d/45)%8;
 const offset=(p,km,deg)=>[p[0]+km/110.57*Math.cos(deg*rad),p[1]+km/(111.32*Math.cos(p[0]*rad))*Math.sin(deg*rad)];
-const SEC=0.22; /* gerçek saniye / oyun dakikası */
+const SEC=1.2; /* gerçek saniye / oyun dakikası (1x) */
 const slack=l=>Math.max(5,28-5*(l-1));
+const slackE=l=>Math.max(3,12-2*(l-1));
 const rush=m=>{m=((m%1440)+1440)%1440;return (m>=450&&m<=570)||(m>=1020&&m<=1170)};
-const tf=()=>Math.max(.68,1-.04*(S.level-1))*(rush(S.clock)?.82:1);
-const CLS={city:{n:'Şehir içi',col:'#e4572e',f:.72,ev:3,risk:'Çok ışık ve kavşak'},art:{n:'Ana arter',col:'#1f5fbf',f:.82,ev:2,risk:'Yoğunluk değişken'},hw:{n:'Çevre yolu / otoyol',col:'#0b7a43',f:.95,ev:1,risk:'Akıcı, ama kaza olursa sıkışırsın'}};
-let S={level:1,log:[]};
+const VEH={car:{n:'Otomobil',lab:'OTO',col:'#2f6fb5'},amb:{n:'Ambulans',lab:'112',col:'#eeeeee',siren:1.25},fire:{n:'İtfaiye aracı',lab:'110',col:'#c62828',siren:1.2},mil:{n:'Askeri araç',lab:'TSK',col:'#5b6b3a',siren:1.12}};
+const MIS={flight:{n:'Uçağa yetiş',veh:'car',col:'#5b3a8c'},gift:{n:'Hediye teslimatı',veh:'car',col:'#c2185b'},amb:{n:'Ambulans görevi',veh:'amb',col:'#d8342b'},fire:{n:'Orman yangını',veh:'fire',col:'#e65100'},mil:{n:'Sızma girişimi',veh:'mil',col:'#4b5a2e'}};
+const tf=()=>{const v=VEH[S.veh||'car'];return Math.max(.68,1-.04*(S.level-1))*(rush(S.clock)?(v.siren?.92:.82):1)*(v.siren||1)};
+const CLS={city:{n:'Şehir içi',f:.72,ev:3,risk:'Çok kavşak ve ışık'},art:{n:'Ana arter',f:.82,ev:2,risk:'Yoğunluk değişken'},hw:{n:'Çevre yolu / otoyol',f:.95,ev:2,risk:'Akıcı, ama sıkışırsan kaçış yok'}};
+let S={level:1,log:[],view:'cock',mult:1};
 
 /* ---------- servisler ---------- */
 let lastCall=0;
@@ -120,9 +166,10 @@ async function osrm(path){
   }
   throw new Error('OSRM');
 }
-async function overpass(q){
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
-  try{const r=await fetch(OVP,{method:'POST',body:'data='+encodeURIComponent(q),signal:ctl.signal});const j=await r.json();return j.elements||[]}
+async function osm(q){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),14000);
+  try{const r=await fetch(OVP,{method:'POST',body:'data='+encodeURIComponent('[out:json][timeout:12];'+q),signal:ctl.signal});const j=await r.json();
+    return (j.elements||[]).map(e=>({p:e.lat!=null?[e.lat,e.lon]:e.center?[e.center.lat,e.center.lon]:null,t:e.tags||{}})).filter(e=>e.p)}
   catch(e){return []}finally{clearTimeout(tm)}
 }
 const ll2=p=>`${p[1].toFixed(6)},${p[0].toFixed(6)}`;
@@ -130,7 +177,7 @@ function mkRoute(r){
   const pts=r.geometry.coordinates.map(c=>[c[1],c[0]]),cum=[0];
   for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+hv(pts[i-1],pts[i]));
   const steps=[];let d=0;
-  for(const lg of r.legs)for(const s of lg.steps){steps.push({name:s.name||s.ref||'',ref:s.ref||'',type:s.maneuver.type,loc:[s.maneuver.location[1],s.maneuver.location[0]],d});d+=s.distance}
+  for(const lg of r.legs)for(const s of lg.steps){steps.push({name:s.name||s.ref||'',type:s.maneuver.type,d});d+=s.distance}
   const km=r.distance/1000,min=r.duration/60,avg=km/(min/60);
   const k=avg>=55?'hw':avg>=36?'art':'city';
   const sum=r.legs.map(l=>l.summary).filter(Boolean).join(', ')||steps.map(s=>s.name).filter(Boolean).slice(0,2).join(', ');
@@ -142,58 +189,166 @@ async function getRoutes(A,B){
   const d=hv(A,B)/1000,b=brg(A,B);
   for(const side of [90,-90]){
     if(rs.length>=3)break;
-    const mid=[(A[0]+B[0])/2,(A[1]+B[1])/2],V=offset(mid,Math.max(1.5,d*.3),b+side);
+    const V=offset([(A[0]+B[0])/2,(A[1]+B[1])/2],Math.max(1.5,d*.3),b+side);
     try{const v=await osrm(`/route/v1/driving/${ll2(A)};${ll2(V)};${ll2(B)}?overview=full&geometries=geojson&steps=true`);
       const r=mkRoute(v.routes[0]);if(rs.every(x=>Math.abs(x.km-r.km)/x.km>.06))rs.push(r)}catch(e){}
   }
-  rs.forEach(r=>{const c=CLS[r.k];r.col=c.col;r.est=r.min/(c.f*tf())+(r.k==='city'?r.steps.length*.08:0)});
-  const cols=['#e4572e','#1f5fbf','#0b7a43','#8e44ad'];rs.forEach((r,i)=>r.col=cols[i]);
+  const cols=['#ff5a36','#36a3ff','#2ee59d','#d38cff'];
+  rs.forEach((r,i)=>{r.col=cols[i];r.est=r.min/(CLS[r.k].f*tf())+(r.k==='city'&&!VEH[S.veh].siren?r.steps.length*.08:0)});
   return {rs,start,end,single:j.routes.length===1};
 }
-async function table(src,dsts){
-  const j=await osrm(`/table/v1/driving/${ll2(src)};${dsts.map(ll2).join(';')}?sources=0`);
-  return j.durations[0].slice(1).map(x=>x==null?1e9:x/60);
+async function pickBest(src,list,want){
+  try{const j=await osrm(`/table/v1/driving/${ll2(src)};${list.map(x=>ll2(x.p)).join(';')}?sources=0`);
+    let bi=0,bd=1e9;j.durations[0].slice(1).forEach((d,i)=>{if(d==null)return;const df=Math.abs(d/60/(CLS.art.f*tf())-want);if(df<bd){bd=df;bi=i}});return list[bi]}
+  catch(e){return pick(list)}
 }
 
 /* ---------- harita ---------- */
-const map=L.map('map',{zoomControl:true}).setView([39,35],6);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları · rotalar: OSRM'}).addTo(map);
+const map=L.map('map',{zoomControl:false}).setView([39,35],6);
+L.control.zoom({position:'bottomleft'}).addTo(map);
+const sat=L.layerGroup([
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Uydu: Esri, Maxar, Earthstar Geographics'}),
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.7}),
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]).addTo(map);
+const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+L.control.layers({'Uydu':sat,'Harita':street},null,{position:'bottomright'}).addTo(map);
+map.attributionControl.addAttribution('Rotalar: OSRM · Yerler: OpenStreetMap');
 const lay=L.layerGroup().addTo(map);
-const pinIcon=(col,sym)=>L.divIcon({className:'pin',iconSize:[36,46],iconAnchor:[18,44],html:`<svg width="36" height="46" viewBox="0 0 36 46"><path d="M18 45C14 37 2 29 2 17a16 16 0 0 1 32 0c0 12-12 20-16 28z" fill="${col}" stroke="#fff" stroke-width="2.5"/><text x="18" y="23" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Overpass,sans-serif">${sym}</text></svg>`});
-const carIcon=()=>L.divIcon({className:'car',iconSize:[22,38],iconAnchor:[11,19],html:`<div><svg width="22" height="38" viewBox="0 0 22 38"><rect x="1" y="1" width="20" height="36" rx="6" fill="#ffc400" stroke="#1b1f23" stroke-width="2"/><rect x="4" y="9" width="14" height="7" rx="2" fill="#1b1f23"/><rect x="4" y="25" width="14" height="5" rx="2" fill="#1b1f23" opacity=".6"/><circle cx="6" cy="3.5" r="1.5" fill="#fff"/><circle cx="16" cy="3.5" r="1.5" fill="#fff"/></svg></div>`});
+const pinIcon=(col,sym)=>L.divIcon({className:'pin',iconSize:[38,48],iconAnchor:[19,46],html:`<svg width="38" height="48" viewBox="0 0 36 46"><path d="M18 45C14 37 2 29 2 17a16 16 0 0 1 32 0c0 12-12 20-16 28z" fill="${col}" stroke="#fff" stroke-width="2.5"/><text x="18" y="23" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="Overpass,sans-serif">${sym}</text></svg>`});
+function carIcon(){
+  const v=VEH[S.veh||'car'],x=S.veh==='amb'?'<path d="M11 18v8M7 22h8" stroke="#d8342b" stroke-width="3"/>':S.veh==='fire'?'<path d="M7 12v20M15 12v20M7 17h8M7 22h8M7 27h8" stroke="#ddd" stroke-width="1.5"/>':S.veh==='mil'?'<path d="M11 17l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#e8e2c4"/>':'';
+  return L.divIcon({className:'car',iconSize:[22,38],iconAnchor:[11,19],html:`<div><svg width="22" height="38" viewBox="0 0 22 38"><rect x="1" y="1" width="20" height="36" rx="6" fill="${v.col}" stroke="#111" stroke-width="2"/><rect x="4" y="5" width="14" height="6" rx="2" fill="#1b1f23"/>${x}<circle cx="6" cy="2.5" r="1.4" fill="#fff"/><circle cx="16" cy="2.5" r="1.4" fill="#fff"/></svg></div>`});
+}
 const signIcon=col=>L.divIcon({className:'sg',iconSize:[34,30],iconAnchor:[17,28],html:`<svg width="34" height="30" viewBox="0 0 58 52"><path d="M29 3 55 49H3z" fill="#fff" stroke="${col}" stroke-width="6" stroke-linejoin="round"/><text x="29" y="44" text-anchor="middle" font-size="26" font-weight="900" fill="#1b1f23">!</text></svg>`});
 let car=null;
 function setCar(p,deg=0){if(!car)car=L.marker(p,{icon:carIcon(),zIndexOffset:1000,interactive:false}).addTo(map);else car.setLatLng(p);const e=car.getElement();if(e&&e.firstChild)e.firstChild.style.transform=`rotate(${deg}deg)`}
+function dropCar(){if(car){map.removeLayer(car);car=null}}
 function pointAt(r,m){
   const c=r.cum;let lo=0,hi=c.length-1;m=Math.max(0,Math.min(m,r.len));
   while(hi-lo>1){const md=(lo+hi)>>1;if(c[md]<=m)lo=md;else hi=md}
   const s=c[hi]-c[lo],t=s?(m-c[lo])/s:0,a=r.pts[lo],b=r.pts[hi];
   return {p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],deg:brg(a,b)};
 }
+function setCock(on){
+  const w=$('#mapw');if(w.classList.contains('cock')===on)return;
+  w.classList.toggle('cock',on);w.classList.toggle('sir',on&&!!VEH[S.veh].siren);
+  if(!on)$('#map').style.transform='';map.invalidateSize({pan:false});
+}
+function ctrl(driving){
+  const c=$('#ctrl');if(!driving){c.innerHTML='';return}
+  c.innerHTML=`<button id="vw">${S.view==='cock'?'Üstten bak':'Araç içi'}</button>${[1,2,4].map(m=>`<button data-m="${m}" class="${S.mult===m?'on':''}">${m}x</button>`).join('')}`;
+  $('#vw').onclick=()=>{S.view=S.view==='cock'?'top':'cock';setCock(S.view==='cock');ctrl(true)};
+  c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mult=+b.dataset.m;ctrl(true)});
+}
+let toastT=0;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1800)}
 
 /* ---------- HUD ve panel ---------- */
 function hud(){
-  $('#lvl').textContent=S.level;$('#clk').textContent=S.clock!=null?fmt(S.clock):'--:--';
+  $('#lvl').textContent=S.level;$('#clk').textContent=S.clock!=null?fmt(S.clock):'--:--';$('#dclk').textContent=S.clock!=null?fmt(S.clock):'--:--';
   const g=S.leg;if(!g||g.deadline==null)return;$('#dlab').textContent=g.dlab;$('#dl').textContent=fmt(g.deadline);
-  const left=Math.round(g.deadline-S.clock),e=$('#left');e.textContent=(left<0?'−':'')+Math.abs(left)+' dk';e.className=left<10?'bad':'ok';
+  const left=Math.round(g.deadline-S.clock),e=$('#left'),t=(left<0?'−':'')+Math.abs(left)+' dk';e.textContent=t;e.className=left<10?'bad':'ok';$('#dleft').textContent='Kalan '+t;
 }
 const P=h=>{$('#panel').innerHTML=h;$('#panel').scrollTop=0};
 const logHtml=()=>S.log.length?`<div class="log">${S.log.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`:'';
 const log=t=>{S.log.unshift(`${fmt(S.clock)} · ${t}`);S.log=S.log.slice(0,40)};
-const busy=t=>P(`<h2><span class="spin"></span>${esc(t)}</h2><p class="mut">Gerçek yol verisi OpenStreetMap'ten alınıyor.</p>`);
+const busy=t=>P(`<h2><span class="spin"></span>${esc(t)}</h2><p class="mut">Gerçek yol ve yer verisi OpenStreetMap'ten alınıyor.</p>`);
 function fail(retry){P(`<div class="res lose"><b>Bağlantı sorunu</b>Rota servisine ulaşılamadı.</div><p class="mut">Ücretsiz OSRM sunucusu meşgul olabilir. Birkaç saniye sonra tekrar dene.</p><button class="btn" id="rt">Tekrar dene</button>`);$('#rt').onclick=retry}
+const where=p=>{const c=[S.c[1],S.c[2]],d=hv(c,p)/1000,i=dir8(brg(c,p));return d<1.2?'şehir merkezinde':`merkezin ${d.toFixed(1)} km ${DIRS[i]}${['inde','sunda','sunda','sunda','inde','sında','sında','sında'][i]}`};
+function setCity(ci){S.ci=ci;S.c=C[ci];S.ap=[S.c[5],S.c[6]]}
+const ctr=()=>[S.c[1],S.c[2]];
+const misIcon=t=>({flight:'✈',gift:'H',amb:'+',fire:'Y',mil:'★'})[t];
+
+/* ---------- görev kurulumları ---------- */
+const SETUP={
+  async flight(){
+    S.clock=RI(7,18)*60+RI(0,11)*5;let p;
+    for(let i=0;i<40;i++){p=offset(ctr(),R(1.5,7),R(0,360));if(hv(p,S.ap)>5000)break}
+    S.pos=p;S.legs=[{kind:'airport'}];
+    S.brief=`${S.c[0]}'da, ${where(p)} bir sokaktasın. Uçuşun var: kalkıştan en az 1 saat önce havalimanında olmalısın. Önce havalimanını haritada bul.`;
+  },
+  async gift(){
+    S.clock=17*60;S.pos=S.ap.slice();
+    const el=await osm(`(nwr["shop"~"gift|souvenir|florist"]["name"](around:12000,${ctr()});nwr["tourism"="hotel"]["name"](around:12000,${ctr()}););out center 80;`);
+    let shops=el.filter(e=>e.t.shop).map(e=>({p:e.p,n:e.t.name})),hotels=el.filter(e=>e.t.tourism).map(e=>({p:e.p,n:e.t.name}));
+    const real=shops.length>0;
+    if(!shops.length)shops=['Anı','Yöre','Çınar','Liman'].map(n=>({p:offset(ctr(),R(1,8),R(0,360)),n:n+' Hediyelik'}));
+    if(!hotels.length)hotels=['Merkez','Park','Kent','Saray'].map(n=>({p:offset(ctr(),R(1,8),R(0,360)),n:n+' Otel'}));
+    const want=60-slack(S.level)-8,shop=await pickBest(S.pos,shops.slice(0,25),want),hotel=await pickBest(shop.p,hotels.filter(h=>h.n!==shop.n).slice(0,25),want);
+    S.legs=[{kind:'shop',to:shop.p,deadline:18*60,dlab:'Dükkan kapanış',place:shop.n},{kind:'drop',to:hotel.p,dlab:'Teslim saati',place:hotel.n}];
+    S.brief=`${/Havalimanı/.test(S.c[3])?S.c[3]:S.c[3]+' Havalimanı'}'ndan çıktın, saat 17:00. ${shop.n} (${where(shop.p)}) 18:00'de kapanıyor. Hediye paketini al, sonra 1 saat içinde ${hotel.n}'e teslim et.${real?'':' (Bu şehirde OpenStreetMap\'te dükkan bulunamadı, temsili konum.)'}`;
+  },
+  async amb(){
+    S.clock=RI(0,23)*60+RI(0,11)*5;
+    let hs=(await osm(`nwr["amenity"="hospital"](around:15000,${ctr()});out center 40;`)).map(e=>({p:e.p,n:e.t.name||'Devlet Hastanesi'}));
+    if(!hs.length)hs=[{p:offset(ctr(),R(.5,3),R(0,360)),n:'Devlet Hastanesi'}];
+    const base=pick(hs.slice(0,25)),want=(60-slack(S.level)-6)/2;
+    const cand=Array.from({length:14},()=>({p:offset(ctr(),R(2,13),R(0,360)),n:'Kaza yeri'}));
+    const acc=await pickBest(base.p,cand,want);
+    let hosp=base;try{const j=await osrm(`/table/v1/driving/${ll2(acc.p)};${hs.slice(0,25).map(h=>ll2(h.p)).join(';')}?sources=0`);let bi=0,bd=1e9;j.durations[0].slice(1).forEach((d,i)=>{if(d!=null&&d<bd){bd=d;bi=i}});hosp=hs[bi]}catch(e){}
+    S.pos=base.p;S.limit=60;S.base=base.n;
+    S.legs=[{kind:'acc',to:acc.p,dlab:'Yaralılar için',place:'Kaza yeri'},{kind:'hosp',to:hosp.p,dlab:'Yaralılar için',place:hosp.n}];
+    S.brief=`112 çağrısı: ${where(acc.p)} trafik kazası, 2 yaralı. ${base.n}'nden çıkıyorsun. Kaza yerine ulaş, yaralıları al ve en yakın hastaneye (${hosp.n}) getir. Toplam 1 saatin var. Işıklar sen geçerken yeşile döner; emniyet şeridinde kal, her çıkış 5 dakika kaybettirir.`;
+    S.prep=['Çağrıyı onayla','Sedyeyi hazırla','Sireni aç'];
+  },
+  async fire(){
+    S.clock=RI(9,19)*60+RI(0,11)*5;
+    const el=await osm(`(nwr["amenity"="fire_station"](around:15000,${ctr()});way["landuse"="forest"](around:35000,${ctr()});way["natural"="wood"](around:35000,${ctr()}););out center 120;`);
+    let st=el.filter(e=>e.t.amenity).map(e=>({p:e.p,n:e.t.name||'İtfaiye Merkezi'})),fo=el.filter(e=>!e.t.amenity&&hv(e.p,ctr())>4000).map(e=>({p:e.p,n:e.t.name||'Orman alanı'}));
+    if(!st.length)st=[{p:offset(ctr(),R(.5,3),R(0,360)),n:'İtfaiye Merkezi'}];
+    if(!fo.length)fo=Array.from({length:10},()=>({p:offset(ctr(),R(8,25),R(0,360)),n:'Orman alanı'}));
+    const base=pick(st.slice(0,20)),f=await pickBest(base.p,fo.sort(()=>Math.random()-.5).slice(0,30),30-slackE(S.level)-4);
+    S.pos=base.p;S.limit=30;S.legs=[{kind:'forest',to:f.p,dlab:'Yangın yayılmadan',place:f.n}];
+    S.brief=`Orman yangını ihbarı: ${f.n}, ${where(f.p)}. ${base.n}'ndesin. 30 dakika içinde yangın alanında olmalısın, yoksa yangın yayılır ve orman kaybedilir.`;
+    S.prep=['Ekibi topla','Alarma bas','Yola çık'];
+  },
+  async mil(){
+    S.clock=RI(0,23)*60+RI(0,11)*5;
+    const el=await osm(`nwr["landuse"="military"](around:25000,${ctr()});out center 20;`);
+    const base=el.length?{p:pick(el).p,n:'Garnizon'}:{p:offset(ctr(),R(2,6),R(0,360)),n:'Garnizon'};
+    const cand=Array.from({length:16},()=>({p:offset(ctr(),R(12,26),R(0,360)),n:'Kırsal kesişme noktası'}));
+    const t=await pickBest(base.p,cand,30-slackE(S.level)-4);
+    S.pos=base.p;S.limit=30;S.legs=[{kind:'post',to:t.p,dlab:'Kesişme için',place:'Kesişme noktası'}];
+    S.brief=`İstihbarat: kırsal bölgeden şehre sızma girişimi var. Şehir merkezine ulaşmadan yolu kesmek için ${where(t.p)} kesişme noktasında olmalısın. 30 dakikan var.`;
+    S.prep=['Ekibi topla','Telsiz kontrolü','Yola çık'];
+  }
+};
 
 /* ---------- oyun akışı ---------- */
-const where=p=>{const c=[S.c[1],S.c[2]],d=hv(c,p)/1000;return d<1.2?'şehir merkezinde':`merkezin ${d.toFixed(1)} km ${DIRS[dir8(brg(c,p))]}${['inde','sunda','sunda','sunda','inde','sında','sında','sında'][dir8(brg(c,p))]}`};
-function setCity(ci){S.ci=ci;S.c=C[ci];S.ap=[S.c[5],S.c[6]]}
-function newGame(){
-  S={level:1,score:0,log:[]};setCity(RI(0,C.length-1));
-  S.clock=RI(7,18)*60+RI(0,11)*5;
-  let p;for(let i=0;i<40;i++){p=offset([S.c[1],S.c[2]],R(1.5,7),R(0,360));if(hv(p,S.ap)>5000)break}
-  S.pos=p;S.legs=[{kind:'airport'}];lay.clearLayers();startLeg();
+function newGame(){S={level:1,score:0,log:[],view:S.view||'cock',mult:S.mult||1,ci:null,mtype:null};lay.clearLayers();dropCar();nextLevel()}
+async function nextLevel(){
+  const types=Object.keys(MIS).filter(k=>k!==S.mtype),type=pick(types),prev=S.ci;
+  let ci=S.nextCi!=null?S.nextCi:RI(0,C.length-1);if(ci===prev)ci=(ci+1)%C.length;S.nextCi=null;
+  S.mtype=type;S.veh=MIS[type].veh;
+  if(prev!=null)await fly(prev,ci,type);
+  setCity(ci);setupMission();
+}
+async function setupMission(){
+  S.log=[];S.laneExits=0;S.prep=null;S.limit=null;lay.clearLayers();dropCar();S.leg=null;
+  busy(`${MIS[S.mtype].n} hazırlanıyor`);
+  try{await SETUP[S.mtype]()}catch(e){return fail(setupMission)}
+  $('#vlab').textContent=VEH[S.veh].lab;$('#hood').setAttribute('fill',VEH[S.veh].col);$('#dmis').textContent=MIS[S.mtype].n;
+  hud();setCar(S.pos);map.setView(S.pos,13,{animate:false});
+  S.legs.forEach(g=>{if(g.to)L.marker(g.to,{icon:pinIcon(MIS[S.mtype].col,misIcon(S.mtype))}).addTo(lay).bindTooltip(esc(g.place))});
+  if(S.mtype!=='flight'&&S.legs.length)map.fitBounds(L.latLngBounds([S.pos,...S.legs.map(g=>g.to)]),{padding:[40,40]});
+  P(`<div class="mcard" style="background:${MIS[S.mtype].col}"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#fff" opacity=".2"/><text x="22" y="30" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${misIcon(S.mtype)}</text></svg><div><small>Seviye ${S.level} · ${esc(S.c[0])} · ${esc(VEH[S.veh].n)}</small><b>${esc(MIS[S.mtype].n)}</b></div></div>
+    <p>${esc(S.brief)}</p><p class="mut">Saat ${fmt(S.clock)}${S.limit?` · süre ${S.limit} dk, çağrı anından itibaren işliyor`:''}</p>
+    <button class="btn" id="go">${S.prep?'Göreve başla':'Başla'}</button>`);
+  if(S.limit){const dl=S.clock+S.limit;S.legs.forEach(g=>g.deadline=dl);S.leg=S.legs[0];hud()}
+  $('#go').onclick=()=>S.prep?prep():startLeg();
+}
+function prep(){
+  const steps=S.prep;let k=0;
+  P(`<h2>Hemen hazırlan!</h2><p class="mut">Sırayla bas: ${steps.map(esc).join(' → ')}. Saat işliyor, yanlış sıra 1 dk kaybettirir.</p>
+    <div class="opts" id="pb">${steps.map((s,i)=>({s,i})).sort(()=>Math.random()-.5).map(o=>`<button class="btn alt" data-i="${o.i}">${esc(o.s)}</button>`).join('')}</div><p class="mut" id="pt"></p>`);
+  const t0=S.clock,iv=setInterval(()=>{S.clock+=.25;hud()},300);
+  document.querySelectorAll('#pb button').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.i!==k){S.clock+=1;hud();$('#pt').textContent='Yanlış sıra! (−1 dk)';return}
+    b.classList.add('done');b.disabled=true;k++;
+    if(k===steps.length){clearInterval(iv);log(`Hazırlık ${Math.round(S.clock-t0)} dk sürdü`);setTimeout(startLeg,400)}
+  });
 }
 async function startLeg(){
-  const g=S.legs[0];S.leg=g;lay.clearLayers();S.found=false;S.miss=0;
+  const g=S.legs[0];S.leg=g;S.found=false;S.miss=0;setCock(false);ctrl(false);
   if(g.kind==='airport'){
     g.to=S.ap.slice();g.place=`${S.c[3]} (${S.c[4]})`;g.dlab='Havalimanında ol';
     let dc;do dc=RI(0,C.length-1);while(C[dc][0]===S.c[0]);S.dest=dc;S.fno='GY '+RI(1100,2999);
@@ -201,173 +356,190 @@ async function startLeg(){
   busy('Rotalar hesaplanıyor');
   let res;try{res=await getRoutes(S.pos,g.to)}catch(e){return fail(startLeg)}
   S.pos=res.start;g.to=res.end;S.rs=res.rs;S.single=res.single;
+  if(g.kind==='acc'){const n=[...res.rs[0].steps].reverse().find(s=>s.name);if(n)g.place=`Kaza yeri (${n.name})`}
   if(g.kind==='airport'){const b=Math.min(...S.rs.map(r=>r.est));S.dep=Math.ceil((S.clock+b+60+slack(S.level))/5)*5;g.deadline=S.dep-60}
-  hud();setCar(S.pos);map.setView(S.pos,14,{animate:false});
+  lay.clearLayers();hud();setCar(S.pos);map.setView(S.pos,14,{animate:false});
   if(g.kind==='airport')findAirport();else{showTarget();chooseRoute()}
-}
-function brief(){
-  const g=S.leg;
-  return g.kind==='airport'?`<div class="tick"><div><small>${esc(S.c[4])}</small><b>${esc(S.c[0])}</b></div><div class="pl">✈</div><div class="r"><small>${esc(C[S.dest][4])}</small><b>${esc(C[S.dest][0])}</b></div>
-    <div class="ft"><span>Gökyolu ${esc(S.fno)}</span><span>Kalkış <b>${fmt(S.dep)}</b></span><span>Son varış <b style="color:var(--yel)">${fmt(g.deadline)}</b></span></div></div>`
-    :`<p><b>${esc(g.title)}</b></p><p class="mut">${esc(g.desc)}</p>`;
 }
 function findAirport(){
   const g=S.leg;
-  P(`<h2>Havalimanını haritada bul</h2><p class="mut">Seviye ${S.level} · ${esc(S.c[0])}, ${esc(where(S.pos))} · saat ${fmt(S.clock)}</p>${brief()}
-    <p><b>Haritayı uzaklaştır, kaydır ve ${esc(g.place)} üzerine dokun.</b> Her yanlış dokunuş 2 dakika kaybettirir.</p>
+  P(`<h2>Havalimanını haritada bul</h2><p class="mut">Seviye ${S.level} · ${esc(S.c[0])}, ${esc(where(S.pos))} · saat ${fmt(S.clock)}</p>
+    <div class="tick"><div><small>${esc(S.c[4])}</small><b>${esc(S.c[0])}</b></div><div class="pl">✈</div><div class="r"><small>${esc(C[S.dest][4])}</small><b>${esc(C[S.dest][0])}</b></div>
+    <div class="ft"><span>Gökyolu ${esc(S.fno)}</span><span>Kalkış <b>${fmt(S.dep)}</b></span><span>Son varış <b style="color:var(--yel)">${fmt(g.deadline)}</b></span></div></div>
+    <p><b>Uydu görüntüsünde pisti ara, uzaklaştır ve ${esc(g.place)} üzerine dokun.</b> Her yanlış dokunuş 2 dakika kaybettirir.</p>
     <button class="btn alt" id="hint">İpucu: yönü göster (−3 dk)</button><p class="mut" id="fb"></p>${logHtml()}`);
   $('#hint').onclick=()=>{S.clock+=3;hud();$('#fb').textContent=`Havalimanı ${DIRS[dir8(brg(S.pos,g.to))]} yönünde, kuş uçuşu ${(hv(S.pos,g.to)/1000).toFixed(1)} km.`};
   map.off('click');map.on('click',e=>{
     if(S.found)return;const p=[e.latlng.lat,e.latlng.lng],d=hv(p,S.ap)/1000;
-    if(d<2.2){S.found=true;map.off('click');log(`Havalimanı bulundu (${(hv(S.pos,g.to)/1000).toFixed(1)} km)`);showTarget();chooseRoute();return}
+    if(d<2.2){S.found=true;map.off('click');log('Havalimanı bulundu');showTarget();chooseRoute();return}
     S.clock+=2;S.miss++;hud();
-    if(S.miss>=4){S.found=true;map.off('click');log('Havalimanı bulunamadı, navigasyon gösterdi (−2 dk)');showTarget();chooseRoute();return}
+    if(S.miss>=4){S.found=true;map.off('click');log('Havalimanı bulunamadı, navigasyon gösterdi');showTarget();chooseRoute();return}
     $('#fb').textContent=`Değil. Dokunduğun yerden havalimanı ${d.toFixed(1)} km ${DIRS[dir8(brg(p,S.ap))]} yönünde. (−2 dk)`;
   });
 }
-function showTarget(){
-  const g=S.leg,col=g.kind==='airport'?'#5b3a8c':g.kind==='shop'?'#c2185b':'#1f5fbf',sym=g.kind==='airport'?'✈':g.kind==='shop'?'H':'T';
-  L.marker(g.to,{icon:pinIcon(col,sym)}).addTo(lay).bindTooltip(esc(g.place));
-}
+function showTarget(){const g=S.leg;L.marker(g.to,{icon:pinIcon(MIS[S.mtype].col,misIcon(S.mtype))}).addTo(lay).bindTooltip(esc(g.place))}
 function chooseRoute(){
-  const g=S.leg;S.lines=S.rs.map((r,i)=>L.polyline(r.pts,{color:r.col,weight:i===0?7:6,opacity:.85}).addTo(lay).on('click',()=>drive(r)));
+  const g=S.leg;
+  S.rs.forEach(r=>{L.polyline(r.pts,{color:'#fff',weight:10,opacity:.9}).addTo(lay).on('click',()=>drive(r));L.polyline(r.pts,{color:r.col,weight:6,opacity:1}).addTo(lay).on('click',()=>drive(r))});
   map.fitBounds(L.latLngBounds([S.pos,g.to,...S.rs.flatMap(r=>[r.pts[Math.floor(r.pts.length/3)],r.pts[Math.floor(r.pts.length*2/3)]])]),{padding:[30,30]});
   const bestE=Math.min(...S.rs.map(r=>r.est));
-  P(`<h2>Rotanı seç</h2><p class="mut">Hedef: ${esc(g.place)} · en geç <b>${fmt(g.deadline)}</b>${rush(S.clock)?' · mesai saati, trafik yoğun':''}</p>
+  P(`<h2>Rotanı seç</h2><p class="mut">${esc(VEH[S.veh].n)} · hedef: ${esc(g.place)} · en geç <b>${fmt(g.deadline)}</b>${rush(S.clock)?' · mesai saati':''}</p>
     <div class="opts">${S.rs.map((r,i)=>`<button class="rt" data-i="${i}"><i style="background:${r.col}"></i><span><b>${esc(CLS[r.k].n)}</b><span class="risk">${esc(r.sum||'')}${r.sum?' · ':''}${esc(CLS[r.k].risk)}</span></span><span class="n"><b>${Math.round(r.est)} dk</b><br><span class="risk">${r.km.toFixed(1)} km</span></span></button>`).join('')}</div>
     <p class="mut">Yedeğin yaklaşık ${Math.round(g.deadline-S.clock-bestE)} dk. Süreler engeller hariç tahmindir. Rotaya haritada da dokunabilirsin.</p>${logHtml()}`);
-  document.querySelectorAll('.rt').forEach(b=>{b.onclick=()=>drive(S.rs[+b.dataset.i]);b.onmouseenter=()=>S.lines[+b.dataset.i].bringToFront()});
+  document.querySelectorAll('.rt').forEach(b=>b.onclick=()=>drive(S.rs[+b.dataset.i]));
 }
 
 /* ---------- engeller ---------- */
 const sg=(t,col='#d8342b')=>`<svg viewBox="0 0 58 52"><path d="M29 3 55 49H3z" fill="#fff" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>${t}</svg>`;
+const ex=sg('<text x="29" y="45" text-anchor="middle" font-size="26" font-weight="900" fill="#1b1f23">!</text>');
+const lane=()=>[5,'Emniyet şeridinden çıktın.','lane'];
 const EV={
   light:{t:'Kırmızı ışık',d:n=>`${n} kavşağında ışık kırmızıya döndü.`,ic:sg('<rect x="23" y="17" width="12" height="27" rx="3" fill="#1b1f23"/><circle cx="29" cy="23" r="3" fill="#d8342b"/><circle cx="29" cy="31" r="3" fill="#ffc400"/><circle cx="29" cy="39" r="3" fill="#0b7a43"/>'),
     o:[['Yeşili bekle',()=>[R(1,2.5),'Yeşil yandı, devam.']],['Sarıda bas, geç',()=>Math.random()<.6?[0,'Kıl payı geçtin.']:[R(9,14),'Trafik polisi çevirdi, ceza yazıldı.']]]},
   police:{t:'Polis uygulama noktası',d:n=>`${n} üzerinde çevirme: ehliyet, ruhsat ve sigorta kontrolü.`,ic:sg('<text x="29" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#1f5fbf">P</text>','#1f5fbf'),
     o:[['Belgeleri hazırla, sırayı bekle',()=>[R(3,6),'Kontrol tamam, iyi yolculuklar.']],['Şerit değiştirip kuyruğu atla',()=>Math.random()<.3?[R(1,2),'Memur el işaretiyle geçirdi.']:[R(10,16),'Kenara çekildin, araç detaylı arandı.']]]},
-  works:{t:'Yol yapım çalışması',d:n=>`${n} tek şeride düşüyor, iş makineleri çalışıyor.`,ic:sg('<path d="M20 44l6-14 6 4 4 10" stroke="#1b1f23" stroke-width="3" fill="none"/><circle cx="27" cy="24" r="3" fill="#1b1f23"/>'),
+  works:{t:'Yol yapım çalışması',d:n=>`${n} tek şeride düşüyor, iş makineleri çalışıyor.`,ic:ex,
     o:[['Şeritte bekle',()=>[R(5,10),'Yavaş da olsa geçtin.']],['Ara sokaktan dolaş',()=>Math.random()<.55?[R(1,3),'Kestirme işe yaradı!']:[R(9,15),'Çıkmaz sokak, geri döndün.']]]},
-  traffic:{t:'Yoğun trafik',d:n=>`${n} üzerinde araçlar neredeyse duruyor.`,ic:sg('<rect x="16" y="30" width="12" height="8" rx="2" fill="#1b1f23"/><rect x="31" y="30" width="12" height="8" rx="2" fill="#1b1f23"/>'),
+  traffic:{t:'Yoğun trafik',d:n=>`${n} üzerinde araçlar neredeyse duruyor.`,ic:ex,
     o:[['Sabret, şeridinde kal',()=>[R(5,10),'Trafik açıldı.']],['Navigasyonun alternatifini dene',()=>[R(1,13),'Alternatif yoldan devam ettin.']]]},
-  single:{t:'Tek yolda kaza',d:n=>`${n}: şehre bağlanan tek yolda kaza var, yol kısmen kapalı.`,ic:sg('<text x="29" y="45" text-anchor="middle" font-size="26" font-weight="900" fill="#1b1f23">!</text>'),
+  single:{t:'Tek yolda kaza',d:n=>`${n}: şehre bağlanan tek yolda kaza var, yol kısmen kapalı.`,ic:ex,
     o:[['Kuyrukta bekle',()=>[R(9,16),'Ekipler yolu açtı.']],['Köy yolundan dolaş',()=>Math.random()<.5?[R(5,8),'Toprak yol ama işe yaradı.']:[R(13,22),'Köy yolu çamurlu, çok kaybettin.']]]},
-  green:{good:1,t:'Yeşil dalga',d:n=>`${n} boyunca ışıklar art arda yeşil!`,ic:sg('<circle cx="29" cy="35" r="7" fill="#0b7a43"/>','#0b7a43'),o:[['Harika, devam',()=>[-R(1,3),'Zaman kazandın.']]]}
+  green:{auto:1,t:'Yeşil dalga',d:n=>`${n} boyunca ışıklar art arda yeşil!`,o:[['',()=>[-R(1,3),'Yeşil dalga, zaman kazandın!']]]},
+  egreen:{auto:1,t:'Işık yeşile döndü',o:[['',()=>[-R(.3,1),'Işık sen geçerken yeşile döndü']]]},
+  lane_park:{t:'Emniyet şeridinde park etmiş araç',d:n=>`${n}: biri emniyet şeridine aracını park etmiş.`,ic:ex,
+    o:[['Şeritten çık, geç (−5 dk)',lane],['Selektör yap, çekmesini bekle',()=>Math.random()<.5?[R(1,2),'Sürücü aracı çekti.']:[R(5,9),'Sürücü yoktu, uzun bekledin.']]]},
+  lane_truck:{t:'Arızalı tır',d:n=>`${n}: arızalı bir tır emniyet şeridini kapatıyor.`,ic:ex,
+    o:[['Şeritten çık, geç (−5 dk)',lane],['Çekicinin çekmesini bekle',()=>[R(7,12),'Tır çekildi, yol açıldı.']]]},
+  lane_yield:{t:'Emniyet şeridine girenler',d:n=>`${n}: sıkışan sürücüler emniyet şeridine giriyor.`,ic:ex,
+    o:[['Siren ve korna, yol aç',()=>[R(1,4),'Araçlar kenara çekildi.']],['Şeritten çık, karşı şeritten geç (−5 dk)',lane]]},
+  lane_debris:{t:'Şeritte devrilmiş yük',d:n=>`${n}: emniyet şeridine bir kamyonun yükü dökülmüş.`,ic:ex,
+    o:[['Şeritten çık, geç (−5 dk)',lane],['Yavaşça üzerinden geç',()=>Math.random()<.6?[R(1,2),'Sorunsuz geçtin.']:[R(8,12),'Lastik hasar gördü, değiştirdin.']]]},
+  yield:{t:'Araçlar yol vermiyor',d:n=>`${n}: önündeki araçlar sireni duymuyor.`,ic:ex,
+    o:[['Siren ve kornayla uyar',()=>[R(1,4),'Araçlar sağa çekildi.']],['Karşı şeritten geç',()=>Math.random()<.65?[R(0,1),'Hızla geçtin.']:[R(6,10),'Karşıdan araç geldi, durmak zorunda kaldın.']]]},
+  smoke:{t:'Yoğun duman',d:n=>`${n}: yangının dumanı görüşü kapattı.`,ic:ex,
+    o:[['Yavaşla, farları yak',()=>[R(2,5),'Dumanı güvenle geçtin.']],['Hızını koru',()=>Math.random()<.5?[0,'Dumanı hızla geçtin.']:[R(8,14),'Sapağı kaçırdın, geri döndün.']]]},
+  narrow:{t:'Orman yolu daraldı',d:n=>`${n}: devrilmiş dallar yolu daraltmış.`,ic:ex,
+    o:[['Geri manevra, diğer yoldan',()=>[R(4,8),'Diğer yoldan devam ettin.']],['Ekip dalları kessin',()=>[R(2,10),'Yol açıldı.']]]},
+  herd:{t:'Sürü yolu kapattı',d:n=>`${n}: koyun sürüsü yolu boydan boya kapattı.`,ic:ex,
+    o:[['Sürünün geçmesini bekle',()=>[R(3,7),'Sürü geçti.']],['Kornayla yol aç',()=>[R(1,9),'Çoban sürüyü kenara aldı.']]]},
+  gravel:{t:'Stabilize yol',d:n=>`${n}: asfalt bitti, bozuk stabilize yol başladı.`,ic:ex,
+    o:[['Yavaş git',()=>[R(2,4),'Sarsıntılı ama güvenli geçtin.']],['Gaza bas',()=>Math.random()<.6?[0,'Toz bulutu içinde geçtin.']:[R(9,14),'Lastik patladı, değiştirdin.']]]},
+  bridge:{t:'Köprüde onarım',d:n=>`${n}: köprü onarımda, tek şeritli geçici geçit var.`,ic:ex,
+    o:[['Alternatif köprüye dolaş',()=>[R(5,9),'Diğer köprüden geçtin.']],['Geçici geçitten geç',()=>Math.random()<.5?[R(1,3),'Geçitten hızla geçtin.']:[R(8,12),'Geçit çamurluydu, saplandın.']]]},
+  checkpoint:{t:'Jandarma kontrol noktası',d:n=>`${n}: kimlik ve görev teyidi yapılıyor.`,ic:sg('<text x="29" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#1f5fbf">J</text>','#1f5fbf'),
+    o:[['Görev belgesini göster',()=>[R(1,3),'Geçiş onaylandı.']],['Telsizle merkezi bağla',()=>[R(.5,4),'Merkez teyit etti.']]]}
 };
-const POOL={city:['light','light','light','traffic','works','police','green'],art:['light','traffic','traffic','works','police','green'],hw:['works','traffic','police','police']};
+function pool(r){
+  if(S.veh==='amb')return ['lane_park','lane_truck','lane_yield','lane_debris','egreen','egreen'];
+  if(S.veh==='fire')return ['yield','yield','smoke','narrow','egreen'];
+  if(S.veh==='mil')return ['herd','gravel','bridge','checkpoint','herd'];
+  return ({city:['light','light','light','traffic','works','police','green'],art:['light','traffic','traffic','works','police','green'],hw:['works','traffic','police','police']})[r.k].concat(S.single&&r.km>15?['single','single']:[]);
+}
 
 let raf=0;
 function drive(r){
-  map.off('click');lay.eachLayer(l=>{if(l instanceof L.Polyline&&l.options.color!==r.col)lay.removeLayer(l)});
-  S.route=r;S.prog=0;S.noise=R(.88,1.08);
-  const n=CLS[r.k].ev+Math.floor((S.level-1)/2)+(rush(S.clock)?1:0);
-  const pool=POOL[r.k].concat(S.single&&r.km>15?['single','single']:[]);
-  const cand=r.steps.filter(s=>s.d>r.len*.08&&s.d<r.len*.92&&s.type!=='depart'&&s.type!=='arrive');
-  S.evq=Array.from({length:n},()=>{const s=cand.length?cand.splice(RI(0,cand.length-1),1)[0]:null;return {at:s?s.d:R(.1,.9)*r.len,name:s&&s.name?s.name:'Yol',k:pick(pool)}}).sort((a,b)=>a.at-b.at);
-  log(`${CLS[r.k].n} rotası seçildi (${r.km.toFixed(1)} km${r.sum?', '+r.sum:''})`);
-  P(`<h2>Yoldasın</h2><p class="mut">${esc(CLS[r.k].n)} · ${r.km.toFixed(1)} km · hedef ${fmt(S.leg.deadline)}</p><p id="road" class="mut"></p>${logHtml()}`);
-  map.setView(S.pos,15,{animate:true});
-  const mpm=r.len/r.est; /* metre / oyun dakikası */
-  let last=performance.now(),cam=0;
+  map.off('click');lay.clearLayers();showTarget();
+  L.polyline(r.pts,{color:'#fff',weight:11,opacity:.85}).addTo(lay);L.polyline(r.pts,{color:r.col,weight:7}).addTo(lay);
+  S.route=r;S.prog=0;S.noise=R(.88,1.08);S.hd=pointAt(r,0).deg;
+  const n=CLS[r.k].ev+Math.floor((S.level-1)/2)+(rush(S.clock)?1:0)+(S.veh==='amb'?1:0);
+  const pl=pool(r),cand=r.steps.filter(s=>s.d>r.len*.06&&s.d<r.len*.94&&s.type!=='depart'&&s.type!=='arrive');
+  S.evq=Array.from({length:n},()=>{const s=cand.length?cand.splice(RI(0,cand.length-1),1)[0]:null;return {at:s?s.d:R(.1,.9)*r.len,name:s&&s.name?s.name:'Yol',k:pick(pl)}}).sort((a,b)=>a.at-b.at);
+  log(`${CLS[r.k].n} rotası (${r.km.toFixed(1)} km${r.sum?', '+r.sum:''})`);
+  drivePanel();setCock(S.view==='cock');ctrl(true);map.setView(S.pos,S.view==='cock'?15:14,{animate:false});
+  const mpm=r.len/r.est,tf0=tf();
+  let last=performance.now();
   const step=now=>{
-    const dt=Math.min(.06,(now-last)/1000);last=now;const gm=dt/SEC;
-    S.clock+=gm;S.prog+=mpm*S.noise*gm*(tf()/S.tf0);
-    const q=pointAt(r,S.prog);setCar(q.p,q.deg);hud();
-    if(now-cam>350){cam=now;map.panTo(q.p,{animate:false});const st=r.steps.filter(s=>s.d<=S.prog).pop();if(st&&st.name&&$('#road'))$('#road').textContent='Şu an: '+st.name}
-    if(S.evq.length&&S.prog>=S.evq[0].at){S.prog=S.evq[0].at;const e=S.evq.shift();event(e,pointAt(r,S.prog).p,()=>{last=performance.now();raf=requestAnimationFrame(step)});return}
+    const dt=Math.min(.06,(now-last)/1000);last=now;const gm=dt/SEC*S.mult;
+    const v=mpm*S.noise*(tf()/tf0);S.clock+=gm;S.prog+=v*gm;
+    const q=pointAt(r,S.prog),ah=pointAt(r,S.prog+40);let df=((ah.deg-S.hd+540)%360)-180;S.hd=(S.hd+df*Math.min(1,dt*3)+360)%360;
+    setCar(q.p,q.deg);hud();
+    const kmh=Math.round(v*60/1000*R(.97,1.03));$('#kmh').textContent=kmh;$('#ndl').setAttribute('transform',`rotate(${-130+Math.min(260,kmh*1.3)} 60 60)`);
+    if(S.view==='cock'){$('#map').style.transform=`rotate(${-S.hd}deg)`;const mpp=156543.03*Math.cos(q.p[0]*rad)/2**map.getZoom();map.panTo(pointAt(r,S.prog+mpp*$('#mapw').clientHeight*.2).p,{animate:false})}
+    else if(!S.cam||now-S.cam>350){S.cam=now;map.panTo(q.p,{animate:false})}
+    if(S.evq.length&&S.prog>=S.evq[0].at){
+      const e=S.evq.shift(),E=EV[e.k];
+      if(E.auto){const [m,t]=E.o[0][1]();S.clock+=m;toast(t);log(t);raf=requestAnimationFrame(step);return}
+      S.prog=e.at;event(e,q.p,()=>{last=performance.now();drivePanel();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)});return}
     if(S.prog>=r.len){arrive();return}
     raf=requestAnimationFrame(step);
   };
-  S.tf0=tf();cancelAnimationFrame(raf);raf=requestAnimationFrame(step);
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(step);
 }
+function drivePanel(){P(`<h2>Yoldasın</h2><p class="mut">${esc(VEH[S.veh].n)} · ${esc(CLS[S.route.k].n)} · ${S.route.km.toFixed(1)} km · hedef ${fmt(S.leg.deadline)}${S.veh==='amb'?` · şeritten çıkış: ${S.laneExits}`:''}</p>${logHtml()}`)}
 function event(ev,p,resume){
-  const e=EV[ev.k];L.marker(p,{icon:signIcon(e.good?'#0b7a43':'#d8342b'),interactive:false}).addTo(lay);
-  P(`<h2>${e.good?'Şanslı an':'Engel!'}</h2><div class="ev${e.good?' good':''}">${e.ic}<div><b style="font-size:19px">${esc(e.t)}</b><p class="mut">${esc(e.d(ev.name))}</p></div></div>
+  const e=EV[ev.k];L.marker(p,{icon:signIcon('#d8342b'),interactive:false}).addTo(lay);
+  P(`<h2>Engel!</h2><div class="ev">${e.ic}<div><b style="font-size:19px">${esc(e.t)}</b><p class="mut">${esc(e.d(ev.name))}</p></div></div>
     <p class="mut">Saat ${fmt(S.clock)} · hedefe ${Math.round(S.leg.deadline-S.clock)} dk · kalan yol ${((S.route.len-S.prog)/1000).toFixed(1)} km</p>
     <div class="opts">${e.o.map((o,i)=>`<button class="btn${i?' alt':''}" data-i="${i}">${esc(o[0])}</button>`).join('')}</div>`);
+  let used=false;
   document.querySelectorAll('.opts .btn').forEach(b=>b.onclick=()=>{
-    const [m,txt]=e.o[+b.dataset.i][1]();S.clock+=m;hud();
-    log(`${e.t} (${ev.name}): ${txt} (${m<0?'+':'−'}${Math.abs(Math.round(m))} dk)`);
-    P(`<h2>${esc(txt)}</h2><p class="mut">${m<0?'Kazanç':'Kayıp'}: ${Math.abs(Math.round(m))} dk · saat ${fmt(S.clock)}</p><p id="road" class="mut"></p>${logHtml()}`);
-    setTimeout(resume,900);
+    if(used)return;used=true;document.querySelectorAll('.opts .btn').forEach(x=>x.disabled=true);
+    const [m,txt,tag]=e.o[+b.dataset.i][1]();S.clock+=m;if(tag==='lane')S.laneExits++;hud();
+    log(`${e.t}: ${txt} (${m<0?'+':'−'}${Math.abs(Math.round(m))} dk)`);toast(txt);setTimeout(resume,500);
   });
 }
+const FAIL={airport:'Uçağı kaçırdın.',shop:'Dükkan kapandı.',drop:'Teslimat süresi doldu.',acc:'Yaralılara zamanında ulaşamadın.',hosp:'Yaralılar hastaneye zamanında yetiştirilemedi.',forest:'Yangın yayıldı, orman kaybedildi.',post:'Sızma girişimi şehre ulaştı.'};
 function arrive(){
+  cancelAnimationFrame(raf);setCock(false);ctrl(false);
   const g=S.leg,spare=Math.round(g.deadline-S.clock);S.pos=g.to.slice();setCar(S.pos);
   if(spare<0){
     log(`Geç kaldın (${-spare} dk)`);saveBest();
-    P(`<div class="res lose"><b>${-spare} dk geç kaldın</b>${g.kind==='airport'?'Uçağı kaçırdın.':g.kind==='shop'?'Dükkan kapandı.':'Teslimat süresi doldu.'}</div>
+    P(`<div class="res lose"><b>${-spare} dk geç kaldın</b>${FAIL[g.kind]}</div>
       <p class="mut">Ulaştığın seviye: ${S.level} · toplam artan süre: ${S.score} dk</p><button class="btn" id="again">Yeni oyun</button>${logHtml()}`);
     $('#again').onclick=newGame;return;
   }
-  S.score+=spare;S.legs.shift();log(`${g.place} · ${spare} dk erken`);
-  if(g.kind==='airport'){
-    P(`<div class="res win"><b>Yetiştin! ${spare} dk yedekle</b>Check-in açık, ${esc(S.fno)} ${fmt(S.dep)}'de kalkıyor.</div>
-      <p>Sıradaki şehir: <b>${esc(C[S.dest][0])}</b>. Orada seni bir görev bekliyor ve her seviye daha zor.</p><button class="btn" id="go">Uçağa bin</button>`);
-    $('#go').onclick=fly;return;
+  S.legs.shift();log(`${g.place}: ${spare} dk yedekle ulaştın`);
+  if(S.legs.length){
+    let msg='';
+    if(g.kind==='acc'){S.clock+=3;msg='Yaralılar sedyeyle ambulansa alındı (−3 dk). Şimdi hastaneye!'}
+    if(g.kind==='shop'){const d=S.legs[0];d.deadline=Math.round(S.clock)+60;msg=`Hediye paketi alındı. ${d.place}'e ${fmt(d.deadline)}'e kadar teslim et.`}
+    hud();P(`<div class="res win"><b>${esc(g.place)}</b>${spare} dk yedekle ulaştın.</div><p>${esc(msg)}</p><button class="btn" id="go">Devam</button>`);
+    $('#go').onclick=startLeg;return;
   }
-  if(g.kind==='shop'){
-    const d=S.legs[0];d.deadline=Math.round(S.clock)+60;d.title=`Paketi ${fmt(d.deadline)}'e kadar teslim et`;
-    d.desc=`Teslimat adresi: ${d.place}, ${where(d.to)}. 1 saatin var. Sonra sıradaki uçuşun için havalimanına döneceksin.`;
-  }
-  P(`<div class="res win"><b>${g.kind==='shop'?'Hediye paketi alındı!':'Teslim edildi!'}</b>${spare} dk yedekle ulaştın.</div>
-    <p>${g.kind==='shop'?'Şimdi paketi teslim et.':'Görev tamam. Şimdi bir sonraki uçuşun için havalimanına dön.'}</p><button class="btn" id="go">Devam</button>`);
-  $('#go').onclick=startLeg;
+  S.score+=spare;
+  const win={airport:`Yetiştin! ${S.fno} ${fmt(S.dep)}'de kalkıyor.`,drop:'Paket teslim edildi, görev tamam.',hosp:`Yaralılar hastanede, hayatları kurtuldu.${S.laneExits?` Emniyet şeridinden ${S.laneExits} kez çıktın.`:' Emniyet şeridinden hiç çıkmadın!'}`,forest:'Yangın alanına ulaştın, ekip söndürmeye başladı.',post:'Kesişme noktası kuruldu, yol kontrol altında.'}[g.kind];
+  if(g.kind==='airport')S.nextCi=S.dest;
+  P(`<div class="res win"><b>Görev başarılı</b>${esc(win)}</div><p class="mut">${spare} dk yedekle bitirdin · toplam ${S.score} dk</p>
+    <p>Sıradaki görev rastgele seçilecek ve daha zor olacak.</p><button class="btn" id="go">${g.kind==='airport'?'Uçağa bin':'Sonraki görev'}</button>${logHtml()}`);
+  $('#go').onclick=()=>{S.level++;saveBest();nextLevel()};
 }
 
-/* ---------- uçuş ve yeni şehir ---------- */
-function fly(){
-  lay.clearLayers();if(car){map.removeLayer(car);car=null}
-  const a=C[S.ci],b=C[S.dest],A=[a[5],a[6]],B=[b[5],b[6]],km=hv(A,B)/1000,fm=Math.round(km/750*60+25);
-  const ctl=[(A[0]+B[0])/2+km/400,(A[1]+B[1])/2],arc=[];
-  for(let i=0;i<=60;i++){const t=i/60,u=1-t;arc.push([u*u*A[0]+2*u*t*ctl[0]+t*t*B[0],u*u*A[1]+2*u*t*ctl[1]+t*t*B[1]])}
-  L.polyline(arc,{color:'#22272b',weight:3,dashArray:'8 8'}).addTo(lay);
-  L.marker(A,{icon:pinIcon('#5b3a8c','✈')}).addTo(lay);L.marker(B,{icon:pinIcon('#0b7a43','✈')}).addTo(lay);
-  map.fitBounds(L.latLngBounds([A,B]),{padding:[60,60]});
-  const pl=L.marker(A,{icon:L.divIcon({className:'plane',iconSize:[34,34],iconAnchor:[17,17],html:'<div><svg width="34" height="34" viewBox="-34 -24 60 48"><path d="M22 0L-6 -6L-14 -22L-20 -22L-14 -5L-24 -4L-28 -12L-32 -12L-30 0L-32 12L-28 12L-24 4L-14 5L-20 22L-14 22L-6 6Z" fill="#22272b" stroke="#fff" stroke-width="2"/></svg></div>'}),interactive:false}).addTo(lay);
-  P(`<h2>${esc(a[0])} → ${esc(b[0])}</h2><p class="mut">Gökyolu ${esc(S.fno)} · ${Math.round(km)} km · ${fm} dk uçuş</p><p><span class="spin"></span>Uçakta görev bilgisi hazırlanıyor…</p>`);
-  const mission=prepMission(S.dest);
-  const t0=performance.now(),D=4000;
-  const anim=now=>{const t=Math.min(1,(now-t0)/D),i=Math.min(59,Math.floor(t*60)),p=arc[i],q=arc[i+1],f=t*60-i;
-    pl.setLatLng([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]);const e=pl.getElement();if(e&&e.firstChild)e.firstChild.style.transform=`rotate(${brg(p,q)-90}deg)`;
-    if(t<1)requestAnimationFrame(anim);else mission.then(land)};
-  requestAnimationFrame(anim);
-}
-async function prepMission(ci){
-  const c=C[ci],ctr=[c[1],c[2]],ap=[c[5],c[6]];
-  const q=`[out:json][timeout:10];(node["shop"~"gift|souvenir|florist"]["name"](around:12000,${ctr[0]},${ctr[1]});node["tourism"="hotel"]["name"](around:12000,${ctr[0]},${ctr[1]}););out 80;`;
-  const el=await overpass(q);
-  const shops=el.filter(e=>e.tags&&e.tags.shop).map(e=>({p:[e.lat,e.lon],n:e.tags.name})),hotels=el.filter(e=>e.tags&&e.tags.tourism).map(e=>({p:[e.lat,e.lon],n:e.tags.name}));
-  const fake=(n,pre)=>Array.from({length:n},(_,i)=>({p:offset(ctr,R(1,9),R(0,360)),n:pre[i%pre.length]}));
-  return {shops:(shops.length?shops:fake(8,['Anı Hediyelik','Yöre Hediyelik','Çınar Hediyelik','Liman Hediyelik'])).slice(0,25),hotels:(hotels.length?hotels:fake(8,['Merkez Otel','Park Otel','Kent Otel','Saray Otel'])).slice(0,25),ap,real:shops.length>0};
-}
-async function pickBest(src,list,want){
-  try{const ds=await table(src,list.map(x=>x.p));let bi=0,bd=1e9;ds.forEach((d,i)=>{const e=d/(CLS.art.f*tf()),df=Math.abs(e-want);if(df<bd){bd=df;bi=i}});return list[bi]}
-  catch(e){return pick(list)}
-}
-async function land(m){
-  S.level++;setCity(S.dest);S.pos=m.ap.slice();S.clock=17*60;S.log=[];lay.clearLayers();
-  log(`${S.c[3]} Havalimanı'ndan çıktın`);saveBest();hud();busy('Görev hazırlanıyor');
-  const want=60-slack(S.level)-8,shop=await pickBest(S.pos,m.shops,want),hotel=await pickBest(shop.p,m.hotels.filter(h=>h.n!==shop.n),want);
-  S.legs=[{kind:'shop',to:shop.p,deadline:18*60,dlab:'Dükkan kapanış',place:shop.n,title:'Dükkan 18:00\'de kapanıyor, 1 saatin var.',desc:`${shop.n}, ${where(shop.p)}. Hediye paketini al, sonra ${hotel.n}'e 1 saat içinde götür. Ardından sıradaki uçuşa yetiş.${m.real?'':' (Bu şehirde OpenStreetMap\'te dükkan bulunamadı, temsili konum.)'}`},
-    {kind:'drop',to:hotel.p,dlab:'Teslim saati',place:hotel.n},{kind:'airport'}];
-  startLeg();
+/* ---------- uçuş ---------- */
+function fly(fromCi,toCi,type){
+  return new Promise(done=>{
+    lay.clearLayers();dropCar();setCock(false);ctrl(false);
+    const a=C[fromCi],b=C[toCi],A=[a[5],a[6]],B=[b[5],b[6]],km=hv(A,B)/1000;
+    const cp=[(A[0]+B[0])/2+km/400,(A[1]+B[1])/2],arc=[];
+    for(let i=0;i<=60;i++){const t=i/60,u=1-t;arc.push([u*u*A[0]+2*u*t*cp[0]+t*t*B[0],u*u*A[1]+2*u*t*cp[1]+t*t*B[1]])}
+    L.polyline(arc,{color:'#ffc400',weight:3,dashArray:'8 8'}).addTo(lay);
+    L.marker(A,{icon:pinIcon('#5b3a8c','✈')}).addTo(lay);L.marker(B,{icon:pinIcon('#0b7a43','✈')}).addTo(lay);
+    map.fitBounds(L.latLngBounds([A,B]),{padding:[60,60]});
+    const pl=L.marker(A,{icon:L.divIcon({className:'plane',iconSize:[34,34],iconAnchor:[17,17],html:'<div><svg width="34" height="34" viewBox="-34 -24 60 48"><path d="M22 0L-6 -6L-14 -22L-20 -22L-14 -5L-24 -4L-28 -12L-32 -12L-30 0L-32 12L-28 12L-24 4L-14 5L-20 22L-14 22L-6 6Z" fill="#fff" stroke="#22272b" stroke-width="2"/></svg></div>'}),interactive:false}).addTo(lay);
+    P(`<h2>${esc(a[0])} → ${esc(b[0])}</h2><p class="mut">${Math.round(km)} km uçuş · sıradaki görev: <b>${esc(MIS[type].n)}</b></p><p><span class="spin"></span>Görev bilgisi geliyor…</p>`);
+    const t0=performance.now(),D=3800;
+    const anim=now=>{const t=Math.min(1,(now-t0)/D),i=Math.min(59,Math.floor(t*60)),p=arc[i],q=arc[i+1],f=t*60-i;
+      pl.setLatLng([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]);const e=pl.getElement();if(e&&e.firstChild)e.firstChild.style.transform=`rotate(${brg(p,q)-90}deg)`;
+      if(t<1)requestAnimationFrame(anim);else done()};
+    requestAnimationFrame(anim);
+  });
 }
 function saveBest(){try{const b=+localStorage.getItem('ucy-best')||0;if(S.level>b)localStorage.setItem('ucy-best',S.level)}catch(e){}}
 
 /* ---------- başlangıç ---------- */
 let bestLv=0;try{bestLv=+localStorage.getItem('ucy-best')||0}catch(e){}
-C.forEach(c=>L.circleMarker([c[5],c[6]],{radius:5,color:'#5b3a8c',weight:2,fillOpacity:.8}).addTo(lay).bindTooltip(c[4]));
+C.forEach(c=>L.circleMarker([c[5],c[6]],{radius:5,color:'#ffc400',weight:2,fillOpacity:.8}).addTo(lay).bindTooltip(c[4]));
 map.fitBounds([[35.8,26],[42.2,44.8]]);
 P(`<h2>Uçağa Yetiş</h2>
-  <p>Butona bas: seni Türkiye'de havalimanı olan ${C.length} şehirden birinde, gerçek haritada rastgele bir sokağa bırakacağız. Arabadasın.</p>
-  <ol style="margin:0;padding-inline-start:20px">
-   <li>Havalimanını haritada kendin bul ve üzerine dokun.</li><li>Gerçek alternatif rotalardan birini seç.</li>
-   <li>Yoldaki polis, yol çalışması, ışık, trafik ve tek yol engellerinde karar ver.</li><li>Kalkıştan <b>en az 1 saat önce</b> havalimanında ol.</li>
-   <li>Yetişirsen yeni şehre uçarsın: 18:00'de kapanan gerçek bir hediyelik dükkana yetiş, paketi 1 saatte otele teslim et, sonra yine uçağa yetiş.</li></ol>
+  <p>Türkiye'nin gerçek uydu görüntüsü üzerinde, araç içinden sür. Her seviyede rastgele bir şehir ve görev çıkar:</p>
+  <ul style="margin:0;padding-inline-start:20px">
+   <li><b>Uçağa yetiş:</b> havalimanını haritada bul, kalkıştan 1 saat önce orada ol.</li>
+   <li><b>Hediye teslimatı:</b> 18:00'de kapanan dükkana yetiş, paketi 1 saatte otele götür.</li>
+   <li><b>Ambulans:</b> kaza yerine git, yaralıları 1 saat içinde hastaneye getir. Emniyet şeridinden her çıkış 5 dk.</li>
+   <li><b>İtfaiye:</b> ekibi topla, alarma bas, 30 dakikada orman yangınına ulaş.</li>
+   <li><b>Askeri araç:</b> şehre sızmayı önlemek için 30 dakikada kırsaldaki kesişme noktasına ulaş.</li></ul>
   ${bestLv?`<p class="mut">En iyi seviyen: ${bestLv}</p>`:''}
   <button class="btn" id="start">Beni bir şehre at</button>
-  <p class="mut">Harita: OpenStreetMap · rotalar: OSRM · dükkan ve oteller: Overpass. Süreler canlı trafik içermez; trafik oyun tarafından eklenir.</p>`);
+  <p class="mut">Uydu: Esri · yollar ve yerler: OpenStreetMap · rotalar: OSRM. Yolda 1x, 2x, 4x hız ve araç içi / üstten görünüm seçebilirsin.</p>`);
 $('#start').onclick=newGame;
 }
 </script>
